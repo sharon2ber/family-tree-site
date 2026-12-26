@@ -1551,7 +1551,7 @@ document.documentElement.setAttribute("lang", "he");
   // ---- the family assistant: asks Claude (on the viewer's own Claude account) using only this page's data ----
   let chat = [], askCtl = null, ctxCache = null;
   const LINE_EN = { berkovitz: "Berkovitz line (the starting person's father's father)", gabay: "Gabay line (the starting person's father's mother)", zafrani: "Zafrani line (the starting person's mother's father)",
-    aharonovitz: "Aharonovitz line (the starting person's mother's mother)", home: "the starting person's close family", tamar: "Tamar line (the family of the starting person's wife)" };
+    aharonovitz: "Aharonovitz line (the starting person's mother's mother)", home: "the starting person's close family", tamar: "the family of the starting person's wife (Tamar)" };
   function familyContext() {
     if (ctxCache) return ctxCache;
     const people = Object.values(P).map(p => {
