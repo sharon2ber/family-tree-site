@@ -17,18 +17,19 @@
   --l-zafrani: #13805f;     /* mother's father's line */
   --l-aharonovitz: #b83f62; /* mother's mother's line */
   --l-home: #6c5fb0;        /* the starting person's immediate family */
+  --l-tamar: #6f7a0c;       /* the family of the starting person's wife */
   --ok: #2f7d55; --ok-bg: #e3f1e8; --strong: #a56a12; --strong-bg: #f6ead6; --lead: #4f5aa3; --lead-bg: #e6e8f6; --memory: #8a5a8c;
   --shadow: 0 8px 28px rgba(20, 30, 40, .16);
   --f-body: "Assistant", "Segoe UI", system-ui, sans-serif; --f-display: "Frank Ruhl Libre", Georgia, serif;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --ground: #11161a; --ring: #26313a; --surface: #1c2329; --ink: #e7ecef; --muted: #9aa7af; --line: #33414b; --edge: #56656f;
-  --l-berkovitz: #78a6ee; --l-gabay: #e8b04a; --l-zafrani: #4cc79c; --l-aharonovitz: #ec7c9c; --l-home: #a99cf0;
+  --l-berkovitz: #78a6ee; --l-gabay: #e8b04a; --l-zafrani: #4cc79c; --l-aharonovitz: #ec7c9c; --l-home: #a99cf0; --l-tamar: #c3cf55;
   --ok: #6cc597; --ok-bg: #1d3328; --strong: #e0a64a; --strong-bg: #392d18; --lead: #9aa3ea; --lead-bg: #262a45; --memory: #c99acb;
   --shadow: 0 8px 28px rgba(0, 0, 0, .5); color-scheme: dark; } }
 :root[data-theme="dark"] {
   --ground: #11161a; --ring: #26313a; --surface: #1c2329; --ink: #e7ecef; --muted: #9aa7af; --line: #33414b; --edge: #56656f;
-  --l-berkovitz: #78a6ee; --l-gabay: #e8b04a; --l-zafrani: #4cc79c; --l-aharonovitz: #ec7c9c; --l-home: #a99cf0;
+  --l-berkovitz: #78a6ee; --l-gabay: #e8b04a; --l-zafrani: #4cc79c; --l-aharonovitz: #ec7c9c; --l-home: #a99cf0; --l-tamar: #c3cf55;
   --ok: #6cc597; --ok-bg: #1d3328; --strong: #e0a64a; --strong-bg: #392d18; --lead: #9aa3ea; --lead-bg: #262a45; --memory: #c99acb;
   --shadow: 0 8px 28px rgba(0, 0, 0, .5); color-scheme: dark; }
 html, body { height: 100%; }
@@ -51,7 +52,7 @@ body { margin: 0; background: var(--ground); color: var(--ink); font: 15px/1.5 v
 .lbl.sel { outline: 3px solid var(--ink); outline-offset: 1px; }
 .lbl:focus-visible { outline: 3px solid var(--lc); }
 .line-berkovitz { --lc: var(--l-berkovitz); } .line-gabay { --lc: var(--l-gabay); } .line-zafrani { --lc: var(--l-zafrani); }
-.line-aharonovitz { --lc: var(--l-aharonovitz); } .line-home { --lc: var(--l-home); }
+.line-aharonovitz { --lc: var(--l-aharonovitz); } .line-home { --lc: var(--l-home); } .line-tamar { --lc: var(--l-tamar); }
 
 /* control card (right side in RTL) */
 .ctrl { position: fixed; top: calc(12px + env(safe-area-inset-top, 0px)); inset-inline-start: max(12px, env(safe-area-inset-right, 0px)); z-index: 5;
@@ -274,6 +275,7 @@ dl.facts dd .claim + .claim { margin-top: 4px; }
     <span class="line-zafrani"><i class="dot"></i>ענף זעפרני (אבא של אמא)</span>
     <span class="line-aharonovitz"><i class="dot"></i>ענף אהרונוביץ (אמא של אמא)</span>
     <span class="line-home"><i class="dot"></i>המשפחה הקרובה</span>
+    <span class="line-tamar"><i class="dot"></i>ענף תמר (משפחת בת הזוג)</span>
     <span><i class="sw"></i>קרובים בחיים (בלי שם ופרטים)</span>
   </div>
 </section>
@@ -564,7 +566,7 @@ document.documentElement.setAttribute("lang", "he");
   const P0 = D.people, F0 = D.families, SRC = D.sources || {};
   let P = P0, F = F0; // P0/F0 + the people added from the page
   const GRADE = { ok: "מאומת", strong: "חזק", lead: "קצה חוט" };
-  const LINE = { berkovitz: "ענף ברקוביץ", gabay: "ענף גבאי", zafrani: "ענף זעפרני", aharonovitz: "ענף אהרונוביץ", home: "המשפחה הקרובה" };
+  const LINE = { berkovitz: "ענף ברקוביץ", gabay: "ענף גבאי", zafrani: "ענף זעפרני", aharonovitz: "ענף אהרונוביץ", home: "המשפחה הקרובה", tamar: "ענף תמר" };
   const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const isolateHe = s => String(s == null ? "" : s).replace(/[֐-׿](?:[֐-׿\s"'׳״\-–.,:]*[֐-׿"'״])?/g, m => "⁨" + m + "⁩");
   function cited(s, en) {
@@ -1549,7 +1551,7 @@ document.documentElement.setAttribute("lang", "he");
   // ---- the family assistant: asks Claude (on the viewer's own Claude account) using only this page's data ----
   let chat = [], askCtl = null, ctxCache = null;
   const LINE_EN = { berkovitz: "Berkovitz line (the starting person's father's father)", gabay: "Gabay line (the starting person's father's mother)", zafrani: "Zafrani line (the starting person's mother's father)",
-    aharonovitz: "Aharonovitz line (the starting person's mother's mother)", home: "the starting person's close family" };
+    aharonovitz: "Aharonovitz line (the starting person's mother's mother)", home: "the starting person's close family", tamar: "Tamar line (the family of the starting person's wife)" };
   function familyContext() {
     if (ctxCache) return ctxCache;
     const people = Object.values(P).map(p => {
