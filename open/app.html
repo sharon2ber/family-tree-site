@@ -1,0 +1,1704 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>משפחת ברקוביץ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700&family=Frank+Ruhl+Libre:wght@500;700&display=swap">
+<style>
+/* Layout: the family as a 3D cylinder (generations as levels, the four grandparents' lines spread around it);
+   a floating control card on the right (RTL start), a detail panel on the left (bottom sheet on phones). */
+:root {
+  --ground: #eef1f3; --ring: #d3dade; --surface: #ffffff; --ink: #1c2328; --muted: #5e6a72; --line: #c8d0d5; --edge: #9aa6ad;
+  --l-berkovitz: #2f66b3;   /* father's father's line */
+  --l-gabay: #b97a06;       /* father's mother's line */
+  --l-zafrani: #13805f;     /* mother's father's line */
+  --l-aharonovitz: #b83f62; /* mother's mother's line */
+  --l-home: #6c5fb0;        /* the starting person's immediate family */
+  --ok: #2f7d55; --ok-bg: #e3f1e8; --strong: #a56a12; --strong-bg: #f6ead6; --lead: #4f5aa3; --lead-bg: #e6e8f6; --memory: #8a5a8c;
+  --shadow: 0 8px 28px rgba(20, 30, 40, .16);
+  --f-body: "Assistant", "Segoe UI", system-ui, sans-serif; --f-display: "Frank Ruhl Libre", Georgia, serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --ground: #11161a; --ring: #26313a; --surface: #1c2329; --ink: #e7ecef; --muted: #9aa7af; --line: #33414b; --edge: #56656f;
+  --l-berkovitz: #78a6ee; --l-gabay: #e8b04a; --l-zafrani: #4cc79c; --l-aharonovitz: #ec7c9c; --l-home: #a99cf0;
+  --ok: #6cc597; --ok-bg: #1d3328; --strong: #e0a64a; --strong-bg: #392d18; --lead: #9aa3ea; --lead-bg: #262a45; --memory: #c99acb;
+  --shadow: 0 8px 28px rgba(0, 0, 0, .5); color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --ground: #11161a; --ring: #26313a; --surface: #1c2329; --ink: #e7ecef; --muted: #9aa7af; --line: #33414b; --edge: #56656f;
+  --l-berkovitz: #78a6ee; --l-gabay: #e8b04a; --l-zafrani: #4cc79c; --l-aharonovitz: #ec7c9c; --l-home: #a99cf0;
+  --ok: #6cc597; --ok-bg: #1d3328; --strong: #e0a64a; --strong-bg: #392d18; --lead: #9aa3ea; --lead-bg: #262a45; --memory: #c99acb;
+  --shadow: 0 8px 28px rgba(0, 0, 0, .5); color-scheme: dark; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 15px/1.5 var(--f-body); overflow: hidden; }
+#stage { position: fixed; inset: 0; }
+#stage canvas { display: block; touch-action: none; cursor: grab; }
+#stage canvas:active { cursor: grabbing; }
+.labels { position: fixed !important; inset: 0; pointer-events: none; direction: ltr; }
+.labels > .lbl { left: 0; top: 0; }
+.lbl { pointer-events: none; touch-action: none; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-inline-start: 5px solid var(--lc);
+  border-radius: 8px; padding: 2px 9px 3px; font: 600 13px/1.25 var(--f-body); white-space: nowrap; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,.12); user-select: none; }
+.lbl small { display: block; font: 500 11px var(--f-body); color: var(--muted); font-variant-numeric: tabular-nums; }
+.lbl.mid { font-size: 11px; padding: 1px 6px; }
+.lbl.mid small { display: none; }
+.lbl.living { background: color-mix(in srgb, var(--surface) 55%, transparent); border-style: dashed; border-inline-start-style: solid; color: var(--muted); font-weight: 500; }
+.lbl.memory { border-style: dotted; font-style: italic; }
+.lbl.direct { box-shadow: 0 0 0 2px var(--lc); }
+.lbl.root { box-shadow: 0 0 0 3px var(--lc); }
+.lbl.dim { opacity: .42; }
+.lbl.sel { outline: 3px solid var(--ink); outline-offset: 1px; }
+.lbl:focus-visible { outline: 3px solid var(--lc); }
+.line-berkovitz { --lc: var(--l-berkovitz); } .line-gabay { --lc: var(--l-gabay); } .line-zafrani { --lc: var(--l-zafrani); }
+.line-aharonovitz { --lc: var(--l-aharonovitz); } .line-home { --lc: var(--l-home); }
+
+/* control card (right side in RTL) */
+.ctrl { position: fixed; top: calc(12px + env(safe-area-inset-top, 0px)); inset-inline-start: max(12px, env(safe-area-inset-right, 0px)); z-index: 5;
+  width: min(370px, calc(100vw - 24px)); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); padding: 14px 16px; display: grid; gap: 10px; box-sizing: border-box; }
+.ctrl h1 { margin: 0; font: 700 25px/1.1 var(--f-display); }
+.ctrl .sub { margin: 0; color: var(--muted); font-size: 13px; }
+.ctrl.moved { inset-inline-start: auto; right: auto; }
+.ctrl.dragging { box-shadow: 0 16px 44px rgba(20, 30, 40, .3); user-select: none; }
+.ctrl-head { display: flex; align-items: flex-start; gap: 6px; cursor: grab; touch-action: none; }
+.ctrl.dragging .ctrl-head { cursor: grabbing; }
+.ctrl-head .ttl { flex: 1; min-width: 0; }
+.grip { color: var(--muted); font-size: 17px; line-height: 1; padding: 5px 0 0; user-select: none; }
+.icon-btn { appearance: none; border: 0; background: none; color: var(--muted); font: 600 20px/1 var(--f-body); cursor: pointer; padding: 3px 8px 6px; border-radius: 8px; }
+.icon-btn:hover { background: var(--ground); color: var(--ink); }
+.icon-btn.sm { font-size: 16px; padding: 0 6px 2px; }
+.ctrl-pill { position: fixed; top: calc(12px + env(safe-area-inset-top, 0px)); inset-inline-start: max(12px, env(safe-area-inset-right, 0px)); z-index: 5; box-shadow: var(--shadow); padding: 8px 14px; font-size: 14px; }
+.ctrl-pill.moved { inset-inline-start: auto; right: auto; }
+body.ctrl-min .ctrl { display: none; }
+body:not(.ctrl-min) .ctrl-pill { display: none; }
+body.legend-toggled .legend { display: none; }
+body.panel-open .hint { display: none; }
+.row { display: flex; gap: 6px; flex-wrap: wrap; }
+.btn { appearance: none; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 600 13.5px var(--f-body); padding: 6px 11px; border-radius: 8px; cursor: pointer; }
+.btn:hover { border-color: var(--l-home); }
+.btn:focus-visible, input:focus-visible { outline: 2px solid var(--l-home); outline-offset: 1px; }
+.search { position: relative; }
+.search input { width: 100%; box-sizing: border-box; font: 15px var(--f-body); padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--ground); color: var(--ink); }
+.results { position: absolute; inset-inline: 0; top: calc(100% + 4px); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); max-height: 300px; overflow: auto; z-index: 6; }
+.results button { display: flex; justify-content: space-between; gap: 10px; width: 100%; text-align: start; border: 0; background: none; color: var(--ink); font: 14px var(--f-body); padding: 7px 10px; cursor: pointer; }
+.results button:hover, .results button:focus-visible { background: var(--ground); outline: none; }
+.results small { color: var(--muted); white-space: nowrap; }
+.legend { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; font-size: 12.5px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.dot { width: 11px; height: 11px; border-radius: 50%; background: var(--lc); display: inline-block; flex: none; }
+.sw { width: 14px; height: 10px; border-radius: 3px; border: 1.5px dashed var(--muted); display: inline-block; flex: none; }
+.sw.mem { border-style: dotted; border-color: var(--memory); }
+.zoomer { position: fixed; inset-inline-end: max(12px, env(safe-area-inset-left, 0px)); bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 4; display: grid; gap: 6px; }
+.zoomer .btn { width: 40px; height: 40px; font-size: 19px; padding: 0; box-shadow: var(--shadow); }
+body.panel-open .zoomer { inset-inline-end: calc(min(450px, 100vw) + 12px); }
+.hint { position: fixed; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); inset-inline-start: max(14px, env(safe-area-inset-right, 0px)); z-index: 3; color: var(--muted); font-size: 12.5px;
+  background: color-mix(in srgb, var(--surface) 86%, transparent); padding: 4px 4px 4px 10px; border-radius: 8px; display: flex; align-items: center; gap: 4px; max-width: calc(100vw - 90px); }
+.hint .m { display: none; }
+
+/* detail panel (left side in RTL) */
+.panel { position: fixed; top: 0; bottom: 0; inset-inline-end: 0; width: min(450px, 100vw); box-sizing: border-box; background: var(--surface); border-inline-start: 1px solid var(--line);
+  box-shadow: var(--shadow); z-index: 8; overflow: auto; transform: translateX(-105%); transition: transform .25s ease;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) 22px calc(28px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px)); }
+body.panel-open .panel { transform: none; }
+@media (prefers-reduced-motion: reduce) { .panel { transition: none; } }
+.panel .x { position: sticky; top: 0; float: left; appearance: none; border: 0; background: var(--surface); color: var(--muted); font-size: 26px; line-height: 1; cursor: pointer; padding: 2px 8px; border-radius: 8px; }
+.panel .x:hover { color: var(--ink); background: var(--ground); }
+.panel h2 { margin: 4px 0 2px; font: 700 27px/1.15 var(--f-display); }
+.panel h3 { margin: 22px 0 8px; font: 700 13px var(--f-body); color: var(--muted); }
+.panel .full { color: var(--muted); margin: 0; }
+.panel .relrow { margin: 6px 0 0; font-weight: 700; color: var(--lc); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.chip { font: 700 12px var(--f-body); padding: 2px 10px; border-radius: 999px; border: 1px solid; }
+.chip.ok { color: var(--ok); background: var(--ok-bg); } .chip.strong { color: var(--strong); background: var(--strong-bg); } .chip.lead { color: var(--lead); background: var(--lead-bg); }
+.chip.plain { color: var(--muted); border-color: var(--line); } .chip.mem { color: var(--memory); border-color: var(--memory); }
+.chip.ln { color: var(--lc); border-color: var(--lc); }
+.note { font-size: 13.5px; color: var(--muted); margin: 8px 0 0; }
+dl.facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0; }
+dl.facts dt { color: var(--muted); font-size: 13px; }
+dl.facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.text { font-size: 14.5px; }
+.text[lang="en"] { font-size: 14px; }
+.en-note { font-size: 12.5px; color: var(--muted); margin: 0 0 6px; }
+a.cite { color: inherit; text-decoration: underline dotted var(--l-home) 1.5px; text-underline-offset: 3px; }
+a.cite::after { content: "↗"; font-size: .72em; color: var(--l-home); margin-inline-start: 2px; }
+.fam { display: inline-block; font: 700 10.5px var(--f-body); color: var(--memory); border: 1px solid var(--memory); border-radius: 999px; padding: 0 6px; margin-inline-start: 4px; vertical-align: 1px; white-space: nowrap; }
+.photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+.photos button { appearance: none; border: 1px solid var(--line); border-radius: 10px; padding: 0; background: var(--ground); cursor: zoom-in; overflow: hidden; aspect-ratio: 1; position: relative; }
+.photos img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photos .doc::after { content: "מסמך"; position: absolute; inset-inline-start: 6px; bottom: 6px; font: 700 10.5px var(--f-body); background: var(--surface); color: var(--ink); padding: 1px 6px; border-radius: 6px; }
+ul.links { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14px; }
+ul.links a { color: var(--ink); }
+.fam-links { display: grid; gap: 10px; }
+.fam-links .grp { display: grid; gap: 4px; }
+.fam-links .lbl2 { font-size: 12.5px; color: var(--muted); }
+.person-btn { appearance: none; border: 1px solid var(--line); border-inline-start: 4px solid var(--lc); background: var(--ground); color: var(--ink); border-radius: 8px; padding: 5px 9px;
+  font: 14px var(--f-body); cursor: pointer; text-align: start; display: flex; justify-content: space-between; gap: 8px; }
+.person-btn small { color: var(--muted); }
+details.notes summary { cursor: pointer; color: var(--l-home); font-weight: 700; }
+.qs { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: 14px; }
+.qs b { display: block; } .qs span { color: var(--muted); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; margin-top: 12px; }
+.seg button { appearance: none; border: 0; background: var(--surface); color: var(--ink); font: 600 13.5px var(--f-body); padding: 7px 15px; cursor: pointer; }
+.seg button[aria-selected="true"] { background: var(--ink); color: var(--surface); }
+ul.slog { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: 14px; }
+ul.slog li { display: grid; gap: 3px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+ul.slog li:last-child { border-bottom: 0; padding-bottom: 0; }
+.sl-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-weight: 700; }
+.sl-head a { color: var(--ink); }
+.sl-q { color: var(--ink); } .sl-r, .sl-f { color: var(--muted); } .sl-q i, .sl-r i, .sl-next i { font-style: normal; font-weight: 700; }
+.sl-when { font: 600 12.5px var(--f-body); color: var(--muted); } .sl-when.done { color: var(--ok); }
+.sl-next { font-size: 13.5px; color: var(--ink); }
+.chip.st-found { color: var(--ok); background: var(--ok-bg); } .chip.st-none { color: var(--muted); border-color: var(--line); }
+.chip.st-blocked, .chip.st-ask { color: var(--lead); background: var(--lead-bg); }
+.lightbox { position: fixed; inset: 0; z-index: 20; background: rgba(8, 12, 15, .88); display: grid; place-items: center; padding: 24px; }
+.lightbox figure { margin: 0; max-width: min(1100px, 94vw); display: grid; gap: 10px; }
+.lightbox img { max-width: 100%; max-height: 78vh; object-fit: contain; margin: auto; border-radius: 6px; background: #fff; }
+.lightbox figcaption { color: #e9eef1; font-size: 14px; text-align: center; }
+.lightbox .x { position: fixed; top: calc(12px + env(safe-area-inset-top, 0px)); left: max(16px, env(safe-area-inset-left, 0px)); appearance: none; border: 0; background: none; color: #fff; font-size: 34px; cursor: pointer; }
+.loading { position: fixed; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 16px; z-index: 2; }
+
+/* adding a person, and the family assistant: both open in the panel */
+.btn.primary { background: var(--l-home); border-color: var(--l-home); color: #fff; }
+.btn:disabled { opacity: .5; cursor: default; }
+.acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 22px; }
+.form { display: grid; gap: 14px; margin-top: 14px; }
+.form .flabel, .form legend { display: block; font: 700 13px var(--f-body); color: var(--muted); margin-bottom: 4px; padding: 0; }
+.form input:not([type="radio"]), .form select, .form textarea { display: block; width: 100%; box-sizing: border-box; font: 15px var(--f-body); padding: 8px 10px;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--ground); color: var(--ink); }
+.form fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.opts { display: flex; flex-wrap: wrap; gap: 6px; }
+.opts label { font: 500 14px var(--f-body); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+.opts label:has(input:checked) { border-color: var(--l-home); background: color-mix(in srgb, var(--l-home) 14%, var(--surface)); }
+.opts label:has(input:disabled) { opacity: .45; cursor: default; }
+.form .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.form .pick { position: relative; }
+.err { color: #c0392b; font-size: 13.5px; margin: 0; }
+.err:empty { display: none; }
+.toast { position: fixed; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%); z-index: 30; max-width: min(520px, 90vw); text-align: center;
+  background: var(--ink); color: var(--surface); font: 600 14px var(--f-body); padding: 8px 14px; border-radius: 10px; box-shadow: var(--shadow); }
+.chat { display: grid; gap: 10px; margin: 14px 0 10px; }
+.msg { padding: 9px 12px; border-radius: 12px; font-size: 14.5px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.msg.user { background: color-mix(in srgb, var(--l-home) 15%, var(--surface)); justify-self: start; max-width: 88%; }
+.msg.bot { background: var(--ground); border: 1px solid var(--line); }
+.msg.wait .body { color: var(--muted); }
+.msg .pchip { appearance: none; border: 0; border-bottom: 1.5px dotted var(--l-home); background: none; color: inherit; font: inherit; font-weight: 700; padding: 0; cursor: pointer; }
+.msg .srcl { font-size: .78em; font-weight: 700; color: var(--l-home); margin-inline: 3px; text-decoration: none; vertical-align: 1px; white-space: nowrap; }
+.msg .meta { display: block; font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+.sugg { display: flex; flex-wrap: wrap; gap: 6px; }
+.sugg button { appearance: none; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 13.5px var(--f-body); border-radius: 999px; padding: 5px 11px; cursor: pointer; text-align: start; }
+.sugg button:hover { border-color: var(--l-home); }
+.sugg[hidden], [hidden] { display: none !important; }
+.panel.mode-ask { padding-bottom: 0; }
+.ask-form { position: sticky; bottom: 0; background: var(--surface); padding: 10px 0 calc(14px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 8px; border-top: 1px solid var(--line); margin-top: 6px; }
+.ask-form textarea { font: 15px var(--f-body); padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--ground); color: var(--ink); resize: none; box-sizing: border-box; width: 100%; }
+
+/* the profile: details with where each one comes from, a life timeline, and relatives' notes at the bottom */
+.acts.top { margin-top: 14px; }
+dl.facts dd .claim { display: block; }
+dl.facts dd .claim + .claim { margin-top: 4px; }
+.sublbl { color: var(--muted); font-size: 12.5px; margin-inline-end: 4px; }
+.tag { display: inline-block; font: 700 10.5px var(--f-body); border: 1px solid; border-radius: 999px; padding: 0 6px; margin-inline-start: 6px; vertical-align: 1px; white-space: nowrap; }
+.tag.mh { color: var(--lead); border-color: color-mix(in srgb, var(--lead) 45%, transparent); }
+.tag.rs { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, transparent); }
+.tag.pg { color: var(--l-home); border-color: color-mix(in srgb, var(--l-home) 45%, transparent); }
+.tag.pend { color: #b7791f; border-color: color-mix(in srgb, #b7791f 50%, transparent); }
+.byline { color: var(--muted); font-size: 12px; margin-inline-start: 4px; }
+.unk { color: var(--muted); }
+.linkbtn { appearance: none; border: 0; background: none; color: var(--l-home); font: 600 13px var(--f-body); cursor: pointer; padding: 0; margin-inline-start: 8px; text-decoration: underline dotted 1.5px; text-underline-offset: 3px; }
+.tl { list-style: none; margin: 0 6px 0 0; padding: 0; border-inline-start: 2px solid var(--line); display: grid; gap: 8px; }
+.tl li { position: relative; padding-inline-start: 16px; font-size: 14px; }
+.tl li::before { content: ""; position: absolute; inset-inline-start: -7px; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--surface); border: 2px solid var(--lc); box-sizing: border-box; }
+.tl .yr { font-weight: 700; font-variant-numeric: tabular-nums; margin-inline-end: 8px; }
+.notes-sec { margin-top: 28px; padding-top: 2px; border-top: 1px solid var(--line); }
+.pnotes { display: grid; gap: 8px; }
+.pnote { background: var(--ground); border: 1px solid var(--line); border-radius: 10px; padding: 8px 11px; font-size: 14.5px; }
+.pnote .body { white-space: pre-wrap; overflow-wrap: anywhere; }
+.pnote .meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+.pnote .del { appearance: none; border: 0; background: none; color: var(--muted); font: 12.5px var(--f-body); cursor: pointer; padding: 0; text-decoration: underline; }
+.note-form { display: grid; gap: 8px; margin-top: 12px; }
+.note-form textarea { width: 100%; box-sizing: border-box; font: 15px var(--f-body); padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--ground); color: var(--ink); resize: vertical; }
+.form h4 { margin: 6px 0 -4px; font: 700 15px var(--f-body); }
+.form .was { font-size: 12.5px; color: var(--muted); margin: 4px 0 0; }
+
+@media (max-width: 700px) {
+  .ctrl { padding: 10px 12px; gap: 8px; }
+  .ctrl h1 { font-size: 21px; }
+  .ctrl .sub, .legend, .grip { display: none; }
+  body.legend-toggled .legend { display: grid; }
+  .ctrl-head { cursor: default; }
+  .hint .d { display: none; } .hint .m { display: inline; }
+  body.panel-open .ctrl-pill { display: none; }
+  .ctrl .row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -12px; padding-inline: 12px; -webkit-overflow-scrolling: touch; }
+  .ctrl .row::-webkit-scrollbar { display: none; }
+  .ctrl .row .btn { flex: none; padding: 7px 11px; }
+  .search input, .form input:not([type="radio"]), .form select, .form textarea, .ask-form textarea { font-size: 16px; }
+  body.panel-open .ctrl, body.panel-open .hint { display: none; } /* the map above the sheet stays visible */
+  .panel { top: auto; inset-inline: 0; width: 100%; height: 62vh; height: 62dvh; border-inline-start: 0; border-top: 1px solid var(--line); border-radius: 16px 16px 0 0; transform: translateY(105%);
+    padding-inline: 16px; }
+  body.panel-tall .panel { height: calc(100vh - 36px); height: calc(100dvh - 36px); }
+  .panel h2 { font-size: 23px; }
+  .panel .x { font-size: 30px; padding: 4px 10px; }
+  body.panel-open .zoomer { display: none; }
+  .lightbox { padding: 10px; }
+}
+</style>
+
+<div id="stage" aria-label="מפת המשפחה בתלת-ממד"></div>
+<div class="loading" id="loading">מצייר את המשפחה…</div>
+
+<button class="btn ctrl-pill" id="ctrl-pill" type="button" aria-label="פתיחת החיפוש והתפריט">☰ משפחת ברקוביץ</button>
+<section class="ctrl" id="ctrl" aria-label="חיפוש וניווט">
+  <div class="ctrl-head" id="ctrl-head" title="גררו כדי להזיז את הלוח · לחיצה כפולה מחזירה אותו למקומו">
+    <span class="grip" aria-hidden="true">⠿</span>
+    <div class="ttl"><h1 id="title">משפחת ברקוביץ</h1><p class="sub" id="sub"></p></div>
+    <button class="icon-btn" id="ctrl-min" type="button" aria-label="מזעור הלוח" title="מזעור הלוח">–</button>
+  </div>
+  <div class="search">
+    <input id="q" type="search" placeholder="חיפוש לפי שם…" autocomplete="off" aria-label="חיפוש לפי שם">
+    <div class="results" id="results" hidden></div>
+  </div>
+  <div class="row">
+    <button class="btn" id="btn-me" type="button">מרכז האילן</button>
+    <button class="btn" id="btn-all" type="button">כל המשפחה</button>
+    <button class="btn" id="btn-ask" type="button" hidden>שאלו על המשפחה</button>
+    <button class="btn" id="btn-add" type="button" hidden>הוספת אדם</button>
+    <button class="btn" id="btn-notes" type="button">על האילן</button>
+    <button class="btn" id="btn-where" type="button" hidden></button>
+    <a class="btn" href="?family" style="text-decoration:none">כניסת משפחה</a>
+    <button class="btn" id="btn-clear" type="button">ביטול הדגשה</button>
+    <button class="btn" id="btn-legend" type="button">מקרא</button>
+  </div>
+  <div class="legend" id="legend">
+    <span class="line-berkovitz"><i class="dot"></i>ענף ברקוביץ (אבא של אבא)</span>
+    <span class="line-gabay"><i class="dot"></i>ענף גבאי (אמא של אבא)</span>
+    <span class="line-zafrani"><i class="dot"></i>ענף זעפרני (אבא של אמא)</span>
+    <span class="line-aharonovitz"><i class="dot"></i>ענף אהרונוביץ (אמא של אמא)</span>
+    <span class="line-home"><i class="dot"></i>המשפחה הקרובה</span>
+    <span><i class="sw"></i>קרובים בחיים (בלי שם ופרטים)</span>
+  </div>
+</section>
+
+<div class="hint" id="hint"><span class="d">גררו כדי לזוז · גלגלת: התקרבות למקום שהעכבר מצביע עליו · לחצן ימני או Shift עם גרירה: סיבוב · חיצים: תזוזה · לחיצה על אדם פותחת את פרטיו</span><span class="m">אצבע אחת: תזוזה · שתי אצבעות: התקרבות וסיבוב · נגיעה באדם: פרטים</span><button class="icon-btn sm" id="hint-x" type="button" aria-label="הסתרת ההסבר">×</button></div>
+<div class="zoomer"><button class="btn" id="zin" type="button" aria-label="התקרבות">+</button><button class="btn" id="zout" type="button" aria-label="התרחקות">−</button></div>
+<aside class="panel" id="panel" aria-label="פרטים" aria-live="polite"></aside>
+
+<script>window.__CONTRIB__ = {"url":"https://script.google.com/macros/s/AKfycbzYRIeELEa9wBlD6MK6PlxIdhaNuhi6G_kA1jGXnWqhrXZhoI6z2rSkaNrz0BBrMq6l/exec"};</script>
+<script>
+// Site only (added by scripts/build_site.mjs to both copies of the page, the open one and the family's): gives the
+// explorer the small "db" and "user" interface it uses inside claude.ai, backed by the Google Apps Script
+// (contrib/apps-script/Code.gs). To send a suggestion a visitor registers once with a name and an email address (a code
+// is mailed to it) and explains what should change and how they know. Everything waits for approval: until then it
+// shows only on the device that sent it, marked as waiting. This device keeps its own pending suggestions and session.
+// The family copy has CFG.token, which also brings what was approved for the family only; the open copy has none.
+(function () {
+  "use strict";
+  const CFG = window.__CONTRIB__;
+  if (!CFG || !CFG.url) return;
+  const COLLS = ["added", "info", "notes"];
+  const ls = (k, v) => {
+    try {
+      if (v === undefined) return localStorage.getItem(k);
+      if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v);
+    } catch (e) { /* private mode: nothing is remembered */ }
+    return null;
+  };
+  const AB = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+  const rid = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => AB[b % 62]).join("");
+  let dev = ls("ft-dev");
+  if (!/^[A-Za-z0-9]{20}$/.test(dev || "")) { dev = rid(20); ls("ft-dev", dev); }
+  const MINE = "~" + dev; // this device's id as the explorer stores it in "by"
+
+  const readJSON = k => { try { const x = JSON.parse(ls(k) || "{}"); return x && typeof x === "object" ? x : {}; } catch (e) { return {}; } };
+  const pend = readJSON("ft-pending"); // { coll: { id: { d: data, t: time sent } } }: own suggestions still waiting
+  const hide = readJSON("ft-hidden");  // { coll: { id: 1 } }: own delete requests still waiting
+  COLLS.forEach(c => { pend[c] = pend[c] || {}; hide[c] = hide[c] || {}; });
+  const keep = () => { ls("ft-pending", JSON.stringify(pend)); ls("ft-hidden", JSON.stringify(hide)); };
+
+  let server = { docs: { added: [], info: [], notes: [] }, names: {}, rejected: [], pending: [] }, lastLoad = 0, okOnce = false;
+  const listeners = { added: [], info: [], notes: [] };
+
+  async function load() {
+    const r = await fetch(CFG.url + "?a=list" + (CFG.token ? "&t=" + encodeURIComponent(CFG.token) : ""), { cache: "no-store", credentials: "omit" });
+    const j = await r.json();
+    if (!j || !j.ok || !j.docs) throw new Error("list");
+    server = j; lastLoad = Date.now(); okOnce = true;
+    // own suggestions leave this device's list once decided (approved ones now come from the server);
+    // one no longer in the sheet at all (removed by hand) goes too, after a grace period
+    const waiting = new Set(j.pending || []), now = Date.now();
+    COLLS.forEach(c => {
+      Object.keys(pend[c]).forEach(id => { const x = pend[c][id]; if (!waiting.has(id) && (!x || now - (+x.t || 0) > 600000 || (j.docs[c] || []).some(d => d.id === id) || (j.rejected || []).includes(id))) delete pend[c][id]; });
+      Object.keys(hide[c]).forEach(id => { if (!waiting.has(id)) delete hide[c][id]; }); // a delete request approved or turned down
+    });
+    keep();
+  }
+  function snapshot(c, fromCache) {
+    const docs = (server.docs[c] || []).filter(d => !hide[c][d.id] && !pend[c][d.id]).map(d => ({ id: d.id, data: d.data }));
+    Object.entries(pend[c]).forEach(([id, x]) => docs.push({ id, data: Object.assign({}, x.d, { pending: true }) }));
+    return { docs: docs.map(d => ({ id: d.id, data: () => JSON.parse(JSON.stringify(d.data)) })), metadata: { fromCache: !!fromCache } };
+  }
+  const emit = (c, fromCache) => listeners[c].forEach(cb => { try { cb(snapshot(c, fromCache)); } catch (e) { console.error(e); } });
+  let loading = null;
+  function refresh() {
+    if (!loading) loading = load().then(() => COLLS.forEach(c => emit(c, false)), () => COLLS.forEach(c => emit(c, true)))
+      .finally(() => { loading = null; });
+    return loading;
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - lastLoad > 120000) refresh(); });
+
+  // ---- small forms over the page ----
+  const esc = v => String(v == null ? "" : v).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const FIELD = "font:inherit;font-size:16px;padding:9px 10px;border-radius:8px;border:1px solid var(--line,#bbb);background:var(--ground,#fff);color:inherit;width:100%;box-sizing:border-box";
+  // submit(form, say) returns the dialog's answer, or undefined to keep it open (say shows why); null means cancelled
+  function dialog(title, inner, okText, submit) {
+    return new Promise(resolve => {
+      const wrap = document.createElement("div"), back = document.activeElement;
+      wrap.setAttribute("role", "dialog"); wrap.setAttribute("aria-modal", "true"); wrap.setAttribute("aria-label", title); wrap.dir = "rtl"; wrap.className = "ft-dialog";
+      wrap.style.cssText = "position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.45);overflow:auto";
+      wrap.innerHTML = '<form novalidate style="width:min(460px,100%);box-sizing:border-box;background:var(--surface,#fff);color:var(--ink,#222);border:1px solid var(--line,#ccc);' +
+        'border-radius:14px;padding:18px;display:grid;gap:10px;font:15px/1.6 var(--f-body,system-ui,sans-serif);box-shadow:0 10px 40px rgba(0,0,0,.35)">' +
+        '<b style="font-size:18px">' + esc(title) + "</b>" + inner + '<p role="alert" data-err style="margin:0;color:var(--err,#b23b3b);min-height:1.2em"></p>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="submit" class="btn primary">' + esc(okText) + '</button><button type="button" class="btn" data-x>ביטול</button></div></form>';
+      document.body.appendChild(wrap);
+      const f = wrap.querySelector("form"), err = wrap.querySelector("[data-err]"), ok = wrap.querySelector('[type="submit"]');
+      const done = v => { wrap.remove(); if (back && back.isConnected && back.focus) back.focus(); resolve(v); };
+      wrap.querySelector("[data-x]").onclick = () => done(null);
+      wrap.addEventListener("keydown", e => {
+        if (e.key === "Escape") { e.stopPropagation(); done(null); }
+        if (e.key === "Tab") { // keep the keyboard inside the form
+          const els = [...f.querySelectorAll('input:not([tabindex="-1"]),textarea,button')], a = els[0], z = els[els.length - 1];
+          if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+        }
+      });
+      f.onsubmit = async e => {
+        e.preventDefault(); err.textContent = ""; ok.disabled = true;
+        let v;
+        try { v = await submit(f, t => { err.textContent = t; }); } catch (x) { err.textContent = "משהו השתבש. נסו שוב בעוד רגע."; }
+        ok.disabled = false;
+        if (v !== undefined) done(v);
+      };
+      setTimeout(() => { const i = f.querySelector('input:not([tabindex="-1"]),textarea'); if (i) i.focus(); }, 30);
+    });
+  }
+  async function call(body) {
+    let r, j = null;
+    try { r = await fetch(CFG.url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body), credentials: "omit" }); j = await r.json(); }
+    catch (e) { return { ok: false, code: "unavailable" }; }
+    return j || { ok: false, code: "unavailable" };
+  }
+  const SAY = { resource_exhausted: "נשלחו יותר מדי בקשות. נסו שוב בעוד שעה.", mail: "לא הצלחנו לשלוח מייל לכתובת הזאת. בדקו אותה ונסו שוב.", bad_code: "הקוד אינו נכון. בדקו במייל ונסו שוב.",
+    expired: "תוקף הקוד פג. סגרו, לחצו שוב על שליחה ובקשו קוד חדש.", too_many: "יותר מדי ניסיונות. נסו שוב בעוד רבע שעה.", unavailable: "אין תשובה מהשרת. בדקו את החיבור ונסו שוב." };
+  const say = c => SAY[c] || "משהו השתבש. נסו שוב בעוד רגע.";
+
+  // ---- registration: once per device; the name and address go only to the tree's editor ----
+  async function register() {
+    const label = (id, t) => '<label for="' + id + '" style="margin-bottom:-6px">' + t + "</label>";
+    const a = await dialog("הרשמה לשליחת הצעות",
+      "<span>אפשר לעיין באילן בלי הרשמה. כדי להציע הוספה או תיקון צריך להירשם פעם אחת: נשלח אליכם קוד במייל.</span>" +
+      label("ft-name", "שם מלא") + '<input id="ft-name" name="name" maxlength="80" autocomplete="name" value="' + esc(ls("ft-name") || "") + '" style="' + FIELD + '">' +
+      label("ft-email", "אימייל") + '<input id="ft-email" name="email" type="email" inputmode="email" maxlength="120" autocomplete="email" dir="ltr" style="' + FIELD + '">' +
+      '<input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;width:1px;height:1px;padding:0;border:0;opacity:0;clip-path:inset(50%)">' +
+      '<span style="font-size:13px;opacity:.8">השם והאימייל נשמרים אצל עורכי האילן, כדי לבדוק את ההצעות ולחזור אליכם. האימייל לא מוצג לאיש, והשם מופיע רק באילן המלא של המשפחה, ליד מה שאושר.</span>', "שליחת קוד",
+      async (f, err) => {
+        const name = f.elements.name.value.trim(), email = f.elements.email.value.trim();
+        if (!name) { err("כתבו את שמכם."); f.elements.name.focus(); return undefined; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { err("כתבו כתובת אימייל מלאה."); f.elements.email.focus(); return undefined; }
+        const j = await call({ op: "register", name, email, hp: f.elements.website.value });
+        if (!j.ok) { err(j.code === "invalid_argument" ? "כתובת האימייל אינה תקינה." : say(j.code)); return undefined; }
+        return { name, email };
+      });
+    if (!a) return null;
+    const s = await dialog("מה הקוד?", "<span>שלחנו קוד בן 6 ספרות אל <bdi>" + esc(a.email) + "</bdi>. אם הוא לא הגיע תוך דקה, בדקו בתיקיית הספאם.</span>" +
+      '<label for="ft-code" style="margin-bottom:-6px">הקוד מהמייל</label><input id="ft-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="9" dir="ltr" style="' + FIELD + ';letter-spacing:4px">', "אישור",
+      async (f, err) => {
+        const code = f.elements.code.value.replace(/\D/g, "");
+        if (code.length !== 6) { err("הקוד הוא 6 ספרות."); return undefined; }
+        const j = await call({ op: "verify", name: a.name, email: a.email, code });
+        if (!j.ok || !j.session) { err(say(j.code)); return undefined; }
+        return j.session;
+      });
+    if (!s) return null;
+    ls("ft-session", s); ls("ft-name", a.name);
+    return s;
+  }
+  // The script behind the form may still be the earlier one, which knows no registration (it refuses the public list):
+  // say so instead of asking for an email address. This turns itself on once the new version is deployed.
+  async function ready() {
+    if (!CFG.token && okOnce) return true;
+    try {
+      const j = await (await fetch(CFG.url + "?a=list", { cache: "no-store", credentials: "omit" })).json();
+      return !(j && j.ok === false && j.code === "denied");
+    } catch (e) { return true; } // no answer at all: the form itself will say so
+  }
+  const session = async () => {
+    const s = ls("ft-session"); if (s) return s;
+    if (await ready()) return register();
+    return dialog("שליחת הצעות תיפתח בקרוב", "<span>האילן פתוח לעיון, אבל עדיין אי אפשר לשלוח ממנו הוספות ותיקונים. נסו שוב בעוד כמה ימים.</span>", "הבנתי", async () => null);
+  };
+
+  // ---- what exactly is suggested, and how they know: asked for every suggestion ----
+  const explain = (summary, changes) => dialog("עוד רגע לפני השליחה",
+    '<div style="background:var(--ground,#f4f1ea);border:1px solid var(--line,#ddd);border-radius:8px;padding:9px 11px;font-size:14px;max-height:30vh;overflow:auto">' +
+    (changes.length ? changes.map(c => "<div><b>" + esc(c.f) + ":</b> " + (c.was ? '<span style="opacity:.7">' + esc(c.was) + "</span> ← " : "") + (c.now ? esc(c.now) : "(מחיקה)") + "</div>").join("") : esc(summary)) + "</div>" +
+    '<label for="ft-why" style="margin-bottom:-6px">הסבירו מה להוסיף או לתקן, ולמה</label><textarea id="ft-why" name="why" rows="4" maxlength="2000" style="' + FIELD + ';resize:vertical"></textarea>' +
+    '<label for="ft-src" style="margin-bottom:-6px">מאיפה זה ידוע? (לא חובה)</label><input id="ft-src" name="source" maxlength="600" autocomplete="off" placeholder="מסמך, מצבה, סיפור של בן משפחה…" style="' + FIELD + '">' +
+    '<span style="font-size:13px;opacity:.8">ההצעה נשלחת לבדיקה. שום דבר באילן לא משתנה עד שהיא מאושרת.</span>', "שליחה לבדיקה",
+    async (f, err) => {
+      const why = f.elements.why.value.trim();
+      if (why.length < 5) { err("כתבו הסבר קצר, כדי שיהיה אפשר לבדוק את ההצעה."); f.elements.why.focus(); return undefined; }
+      return { why, source: f.elements.source.value.trim() };
+    });
+
+  // ---- a description for the editor's email: in one line, and field by field (what it says today, what is suggested) ----
+  const people = () => ((window.__site && window.__site.data && window.__site.data.people) || {});
+  function nameOf(id) {
+    if (!id) return "";
+    const p = people()[id]; if (p) return p.name;
+    const a = String(id).startsWith("A_") && ((pend.added[id.slice(2)] || {}).d || ((server.docs.added || []).find(d => d.id === id.slice(2)) || {}).data);
+    return a && a.name ? a.name + " (נוסף/ה באתר)" : String(id);
+  }
+  const REL = { child: "ילד/ה", spouse: "בן/בת זוג", parent: "הורה", sibling: "אח/אחות" };
+  const FL = { birthName: "שם לידה", aka: "שמות נוספים", birthDate: "לידה", birthPlace: "מקום לידה", deathDate: "פטירה", deathPlace: "מקום פטירה", burial: "קבורה", residences: "מגורים", military: "שירות צבאי או מחתרת", bio: "סיפור חיים",
+    occupation: "עיסוק", education: "השכלה", languages: "שפות", origin: "מוצא ומגורים", aliyah: "עלייה", hebrewName: "שם עברי" };
+  function describe(c, d) {
+    if (c === "added") {
+      const yrs = d.birth || d.death ? " (" + (d.birth || "?") + (d.death ? "–" + d.death : "") + ")" : "";
+      return "הוספת " + d.name + yrs + ", " + (REL[d.rel] || d.rel) + " של " + nameOf(d.of) + (d.with ? ", ועם " + nameOf(d.with) : "") +
+        (d.note ? ". " + d.note : "");
+    }
+    if (c === "info") return "פרטים על " + nameOf(d.pid) + ": " + Object.entries(d.fields || {}).map(([k, v]) => (FL[k] || k) + ": " + (v || "(מחיקה)")).join("; ");
+    if (c === "notes") return "הערה על " + nameOf(d.pid) + ": " + d.text;
+    return c;
+  }
+  const FACT = { birthDate: /^נולד/, deathDate: /^נפטר/, burial: /^נקבר/, occupation: /^(עיסוק|תואר)$/, education: /^השכלה$/, languages: /^שפות$/ };
+  function today(pid, f) { // what the page shows now: the newest approved value, else what the research has
+    const own = (server.docs.info || []).map(d => d.data).filter(d => d && d.pid === pid && d.fields && f in d.fields).sort((a, b) => (+a.at || 0) - (+b.at || 0)).pop();
+    if (own) return own.fields[f] || "";
+    const p = people()[pid] || {};
+    if (FACT[f]) { const v = (p.facts || []).filter(x => FACT[f].test(x[0])).map(x => x[1]).join(" · "); return v || (/^(birth|death)Date$/.test(f) ? p.years || "" : ""); }
+    return f === "birthName" ? p.full || "" : f === "aka" ? p.married || "" : f === "origin" ? p.place || "" : "";
+  }
+  function changesOf(c, d) {
+    const who = { f: "על מי", was: "", now: nameOf(d.pid || d.of) };
+    if (c === "added") return [{ f: "אדם חדש", was: "", now: d.name }, { f: "הקשר", was: "", now: (REL[d.rel] || d.rel) + " של " + nameOf(d.of) + (d.with ? ", עם " + nameOf(d.with) : "") },
+      ...(d.birth ? [{ f: "שנת לידה", was: "", now: d.birth }] : []), ...(d.death ? [{ f: "שנת פטירה", was: "", now: d.death }] : []), ...(d.note ? [{ f: "מה ידוע", was: "", now: d.note }] : [])];
+    if (c === "info") return [who, ...Object.entries(d.fields || {}).map(([k, v]) => ({ f: FL[k] || k, was: today(d.pid, k), now: v }))];
+    if (c === "notes") return [who, { f: "הערה או תיקון", was: "", now: d.text }];
+    return [];
+  }
+  const isLiving = d => !!(people()[d.pid] || {}).living;
+
+  // registers if needed, asks for the explanation once, and sends; a session that is no longer good is asked for again
+  async function send(c, id, op, data, summary, changes, asked) {
+    for (let again = false; ; again = true) {
+      const s = await session(); if (!s) throw { code: "cancelled" };
+      if (!asked.x) asked.x = await explain(summary, changes);
+      if (!asked.x) throw { code: "cancelled" };
+      const j = await call({ op, coll: c, id, by: dev, s, summary, changes: changes.filter(x => x.f !== "על מי"), why: asked.x.why, source: asked.x.source, living: isLiving(data), ...(op === "set" ? { data } : {}) });
+      if (j.ok) return;
+      if (j.code === "session" && !again) { ls("ft-session", null); continue; }
+      throw { code: j.code === "resource_exhausted" ? "resource_exhausted" : "unavailable" };
+    }
+  }
+
+  function doc(c, id) {
+    id = id || rid(20);
+    const asked = { x: null }; // kept if the page tries the same write again
+    return {
+      id,
+      async set(data) {
+        const clean = JSON.parse(JSON.stringify(data || {}));
+        await send(c, id, "set", clean, describe(c, clean), changesOf(c, clean), asked);
+        pend[c][id] = { d: clean, t: Date.now() }; keep(); emit(c, !okOnce);
+      },
+      async delete() {
+        const waiting = pend[c][id], old = waiting ? waiting.d : ((server.docs[c] || []).find(d => d.id === id) || {}).data || {};
+        await send(c, id, "delete", old, (waiting ? "ביטול הצעה שעוד לא אושרה: " : "בקשת מחיקה: ") + describe(c, old), changesOf(c, old).map(x => ({ f: x.f, was: x.now, now: "" })), asked);
+        if (waiting) delete pend[c][id]; else hide[c][id] = 1; // withdrawn here at once; an approved one waits for approval
+        keep(); emit(c, !okOnce);
+      }
+    };
+  }
+  const DB = Object.freeze({
+    collection(c) {
+      if (!listeners[c]) throw new Error("unknown collection " + c);
+      return {
+        doc: id => doc(c, id),
+        onSnapshot(cb) {
+          listeners[c].push(cb);
+          if (lastLoad) setTimeout(() => cb(snapshot(c, false)), 0); else refresh();
+          return () => { listeners[c] = listeners[c].filter(x => x !== cb); };
+        }
+      };
+    }
+  });
+  const USER = Object.freeze({
+    id: async () => MINE,
+    isOwner: async () => false,
+    can: async () => true,
+    async profiles(ids) {
+      const out = {}, me = ls("ft-name");
+      (ids || []).forEach(u => {
+        const n = u === MINE && me ? me : server.names && server.names[String(u).replace(/^~/, "")];
+        if (n) out[u] = { name: n };
+      });
+      return out;
+    }
+  });
+  window.claude = Object.freeze({ use: async name => name === "db" ? DB : name === "user" ? USER : null });
+})();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/renderers/CSS2DRenderer.js"></script>
+<script>
+document.documentElement.setAttribute("dir", "rtl");
+document.documentElement.setAttribute("lang", "he");
+(async function () {
+  "use strict";
+  const loading = document.getElementById("loading");
+  if (!window.THREE || !THREE.OrbitControls || !THREE.CSS2DRenderer) { loading.textContent = "לא ניתן לטעון את רכיבי התלת-ממד. נסו לרענן את הדף."; return; }
+  const test = document.createElement("canvas");
+  if (!(test.getContext("webgl") || test.getContext("experimental-webgl"))) { loading.textContent = "הדפדפן הזה אינו תומך בתלת-ממד (WebGL)."; return; }
+
+  const D = window.__site.data;
+  const P0 = D.people, F0 = D.families, SRC = D.sources || {};
+  let P = P0, F = F0; // P0/F0 + the people added from the page
+  const GRADE = { ok: "מאומת", strong: "חזק", lead: "קצה חוט" };
+  const LINE = { berkovitz: "ענף ברקוביץ", gabay: "ענף גבאי", zafrani: "ענף זעפרני", aharonovitz: "ענף אהרונוביץ", home: "המשפחה הקרובה" };
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const isolateHe = s => String(s == null ? "" : s).replace(/[֐-׿](?:[֐-׿\s"'׳״\-–.,:]*[֐-׿"'״])?/g, m => "⁨" + m + "⁩");
+  function cited(s, en) {
+    let h = esc(en ? isolateHe(s) : s);
+    h = h.replace(/\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\(([^)\s]+)\)/g, (m, t, k) => {
+      const u = /^https?:/.test(k) ? k.replace(/&amp;/g, "&") : (SRC[k] || {}).url;
+      return u ? '<a class="cite" href="' + esc(u) + '" target="_blank" rel="noopener">' + t + "</a>" : t;
+    });
+    h = h.replace(/&lt;&lt;([A-Za-z0-9_,]+)&gt;&gt;/g, "");
+    return h.replace(/\{family\}/g, '<span class="fam">' + (en ? "per family" : "זיכרון משפחתי") + "</span>").replace(/\n/g, "<br>");
+  }
+  const citedKeys = s => [...String(s || "").matchAll(/\]\(([A-Za-z0-9_]+)\)/g)].map(m => m[1]);
+  const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const setSub = () => { document.getElementById("sub").textContent = Object.values(P).filter(p => !p.priv).length + " אנשים · " + D.subtitle; };
+  const W = 140, H = 46, ROW = 112, SP = 14, GAP = 26, YS = 1.9;
+
+  // ---- scene: made once; the family inside it is rebuilt when people are added from the page ----
+  const stage = document.getElementById("stage");
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 5, 80000);
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.setSize(innerWidth, innerHeight); stage.appendChild(renderer.domElement);
+  const labelRenderer = new THREE.CSS2DRenderer(); labelRenderer.setSize(innerWidth, innerHeight); labelRenderer.domElement.className = "labels"; document.body.appendChild(labelRenderer.domElement);
+  const controls = new THREE.OrbitControls(camera, renderer.domElement);
+  // free movement: dragging moves through the space (like a map), right-drag / Shift-drag / two fingers turn the view,
+  // the wheel flies toward whatever is under the pointer; the turning point is always what's in the middle of the screen, never a fixed person
+  Object.assign(controls, { enableDamping: true, dampingFactor: 0.08, screenSpacePanning: true, minDistance: 40, maxPolarAngle: Math.PI * 0.95, minPolarAngle: Math.PI * 0.05, rotateSpeed: 0.5 });
+  controls.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE };
+  controls.touches = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_ROTATE };
+  let GW = 1, GH = 1, R = 1, world = null, items = {}, edges = [];
+  const to3 = (x, y) => { const th = x / GW * 2 * Math.PI; return new THREE.Vector3(R * Math.sin(th), (GH / 2 - y) * YS, R * Math.cos(th)); };
+  const normalAt = x => { const th = x / GW * 2 * Math.PI; return new THREE.Vector3(Math.sin(th), 0, Math.cos(th)); };
+  const lineColor = l => new THREE.Color(cssVar("--l-" + (l || "home")));
+  const ringMat = new THREE.LineBasicMaterial({ color: new THREE.Color(cssVar("--ring")), transparent: true, opacity: 0.9 });
+  const dotGeo = new THREE.SphereGeometry(11, 14, 14);
+  const famDirect = f => f.children.some(c => P[c] && P[c].direct) && [f.husband, f.wife].some(x => x && P[x] && P[x].direct);
+
+  function buildWorld() {
+  if (world) {
+    scene.remove(world);
+    world.traverse(o => { if (o.geometry && o.geometry !== dotGeo) o.geometry.dispose(); if (o.material && o.material !== ringMat) o.material.dispose(); });
+    Object.values(items).forEach(it => it.el.remove());
+  }
+  world = new THREE.Group(); scene.add(world); items = {}; edges = [];
+
+  // ---- family layout: one row per generation, couples side by side, children under their parents ----
+  const gen = {}, bq = [D.root]; gen[D.root] = 0;
+  while (bq.length) {
+    const x = bq.shift(), p = P[x], nb = [];
+    const pf = F[p.parentFamily]; if (pf) [pf.husband, pf.wife].forEach(y => nb.push([y, -1]));
+    (p.families || []).forEach(fid => { const f = F[fid]; if (!f) return; [f.husband, f.wife].forEach(y => nb.push([y, 0])); f.children.forEach(c => nb.push([c, 1])); });
+    nb.forEach(([y, d]) => { if (y && P[y] && !(y in gen)) { gen[y] = gen[x] + d; bq.push(y); } });
+  }
+  Object.keys(P).forEach(id => { if (!(id in gen)) gen[id] = 0; });
+  // couple blocks: people married within the same row sit together
+  const spouses = {}; Object.keys(P).forEach(id => spouses[id] = []);
+  Object.values(F).forEach(f => { if (f.husband && f.wife && P[f.husband] && P[f.wife] && gen[f.husband] === gen[f.wife]) { spouses[f.husband].push(f.wife); spouses[f.wife].push(f.husband); } });
+  const blockOf = {}, blocks = [];
+  Object.keys(P).forEach(id => {
+    if (id in blockOf) return;
+    const comp = [], st = [id]; blockOf[id] = blocks.length;
+    while (st.length) { const x = st.pop(); comp.push(x); spouses[x].forEach(y => { if (!(y in blockOf)) { blockOf[y] = blocks.length; st.push(y); } }); }
+    let mem = comp;
+    if (comp.length > 1) {
+      const hub = comp.slice().sort((a, b) => spouses[b].length - spouses[a].length)[0];
+      const sp = spouses[hub].slice(), rest = comp.filter(x => x !== hub && !sp.includes(x));
+      const left = sp.filter((_, i) => i % 2 === 1).reverse(), right = sp.filter((_, i) => i % 2 === 0);
+      if (P[hub].sex === "F") mem = [...right.reverse(), hub, ...left.reverse()]; else mem = [...left, hub, ...right];
+      mem = mem.concat(rest);
+    }
+    const off = {}; mem.forEach((m, i) => off[m] = (i - (mem.length - 1) / 2) * (W + SP));
+    blocks.push({ mem, off, w: mem.length * W + (mem.length - 1) * SP, g: gen[id], c: 0 });
+  });
+  // order inside a row: siblings stay together; a married couple joins the husband's and the wife's
+  // sibling groups end to end, so the row is made of chains of sibling groups
+  const born = id => { const m = String(P[id].years || "").match(/\d{4}/); return m ? +m[0] : 9999; };
+  const hasParents = id => { const f = F[P[id].parentFamily]; return !!(f && [f.husband, f.wife].some(y => y && P[y])); };
+  const keyOf = id => hasParents(id) ? P[id].parentFamily + ":" + gen[id] : null;
+  const groups = {}, bridges = [];
+  const addTo = (k, b) => { (groups[k] = groups[k] || { k, g: blocks[b].g, blocks: [] }).blocks.push(b); };
+  blocks.forEach((B, b) => {
+    const keys = [...new Set(B.mem.map(keyOf).filter(Boolean))];
+    if (!keys.length) addTo("B" + b, b);
+    else if (keys.length === 2 && B.mem.filter(m => keyOf(m)).length === 2) { const two = B.mem.filter(m => keyOf(m)); bridges.push({ b, k1: keyOf(two[0]), k2: keyOf(two[1]), direct: B.mem.some(m => P[m].direct) }); }
+    else addTo(keyOf(B.mem.find(m => keyOf(m)) ), b);
+  });
+  bridges.forEach(br => { [br.k1, br.k2].forEach(k => groups[k] = groups[k] || { k, g: blocks[br.b].g, blocks: [] }); });
+  const uf = {}, findU = k => uf[k] === undefined || uf[k] === k ? (uf[k] = k) : (uf[k] = findU(uf[k]));
+  const deg = {}, used = [];
+  bridges.sort((a, b) => (b.direct - a.direct));
+  bridges.forEach(br => {
+    const ok = (deg[br.k1] || 0) < 2 && (deg[br.k2] || 0) < 2 && findU(br.k1) !== findU(br.k2);
+    if (ok) { uf[findU(br.k1)] = findU(br.k2); deg[br.k1] = (deg[br.k1] || 0) + 1; deg[br.k2] = (deg[br.k2] || 0) + 1; used.push(br); }
+    else { const two = blocks[br.b].mem.filter(m => keyOf(m)); groups[P[two[0]].direct || !P[two[1]].direct ? br.k1 : br.k2].blocks.push(br.b); }
+  });
+  const adj = {}; used.forEach(br => { (adj[br.k1] = adj[br.k1] || []).push([br.k2, br]); (adj[br.k2] = adj[br.k2] || []).push([br.k1, br]); });
+  const firstMember = (b, k) => blocks[b].mem.find(m => keyOf(m) === k) || blocks[b].mem[0];
+  const setMem = (b, mem) => { blocks[b].mem = mem; blocks[b].off = {}; mem.forEach((m, i) => blocks[b].off[m] = (i - (mem.length - 1) / 2) * (W + SP)); };
+  const chainsByRow = {}, doneG = new Set();
+  Object.values(groups).sort((a, b) => (adj[a.k] || []).length - (adj[b.k] || []).length).forEach(G0 => {
+    if (doneG.has(G0.k)) return;
+    let start = G0.k; // walk to one end of the chain
+    if ((adj[start] || []).length === 2) { let prev = null, cur = start; for (;;) { const nx = (adj[cur] || []).find(([k]) => k !== prev); if (!nx || nx[0] === start) break; prev = cur; cur = nx[0]; if ((adj[cur] || []).length < 2) break; } start = cur; }
+    const seq = []; let prev = null, cur = start, inB = null;
+    while (cur && !doneG.has(cur)) {
+      doneG.add(cur);
+      const nx = (adj[cur] || []).find(([k]) => k !== prev && !doneG.has(k));
+      const outB = nx ? nx[1].b : null;
+      const inner = groups[cur].blocks.filter(b => b !== inB && b !== outB).sort((a, b) => Math.min(...blocks[a].mem.map(born)) - Math.min(...blocks[b].mem.map(born)));
+      seq.push(...inner);
+      if (outB != null) {
+        const L = firstMember(outB, cur), Rm = blocks[outB].mem.find(m => m !== L && keyOf(m)), all = blocks[outB].mem;
+        const Ls = all.filter(m => m !== L && m !== Rm && spouses[L].includes(m)), Rs = all.filter(m => m !== L && m !== Rm && !Ls.includes(m));
+        setMem(outB, [...Ls, L, Rm, ...Rs]); seq.push(outB);
+      }
+      prev = cur; inB = outB; cur = nx ? nx[0] : null;
+    }
+    if (seq.length) (chainsByRow[groups[G0.k].g] = chainsByRow[groups[G0.k].g] || []).push({ seq });
+  });
+  const gens = Object.keys(chainsByRow).map(Number).sort((a, b) => a - b);
+  const rowsB = {};
+  const build = g0 => { rowsB[g0] = chainsByRow[g0].flatMap(c => c.seq); };
+  const mirror = c => { c.seq.reverse(); c.seq.forEach(b => setMem(b, blocks[b].mem.slice().reverse())); };
+  const px = id => blocks[blockOf[id]].c + blocks[blockOf[id]].off[id];
+  const famX = f => { const a = [f.husband, f.wife].filter(y => y && P[y]); return a.length ? a.reduce((s, y) => s + px(y), 0) / a.length : null; };
+  function wish(b, up, down) {
+    let s = 0, n = 0;
+    blocks[b].mem.forEach(m => {
+      const o = blocks[b].off[m];
+      if (up) { const f = F[P[m].parentFamily]; const x = f && famX(f); if (x != null) { const k = P[m].direct ? 10 : 1; s += k * (x - o); n += k; } }
+      if (down) (P[m].families || []).forEach(fid => { const f = F[fid]; const kids = f ? f.children.filter(c => P[c]) : []; if (!kids.length) return; const dk = kids.filter(c => P[c].direct); const k = dk.length && P[m].direct ? 10 : 1; const t = dk.length && P[m].direct ? px(dk[0]) : kids.reduce((t, c) => t + px(c), 0) / kids.length; s += k * (t - o); n += k; });
+    });
+    return n ? [s / n, n] : [blocks[b].c, 0.02];
+  }
+  function place(row) {
+    const want = row.map(b => wish(b, true, true)), sh = [0];
+    for (let i = 1; i < row.length; i++) sh.push(sh[i - 1] + (blocks[row[i - 1]].w + blocks[row[i]].w) / 2 + GAP);
+    const pools = [];
+    row.forEach((b, i) => {
+      pools.push({ v: want[i][0] - sh[i], w: want[i][1], n: 1 });
+      while (pools.length > 1 && pools[pools.length - 2].v > pools[pools.length - 1].v) {
+        const q2 = pools.pop(), q1 = pools.pop(), w = q1.w + q2.w;
+        pools.push({ v: (q1.v * q1.w + q2.v * q2.w) / w, w, n: q1.n + q2.n });
+      }
+    });
+    let i = 0; pools.forEach(q => { for (let k = 0; k < q.n; k++, i++) blocks[row[i]].c = q.v + sh[i]; });
+  }
+  function settle(times) { for (let t = 0; t < times; t++) { gens.forEach(g0 => place(rowsB[g0])); gens.slice().reverse().forEach(g0 => place(rowsB[g0])); } }
+  function cost() { let s = 0; Object.values(F).forEach(f => { const x = famX(f); if (x == null) return; f.children.forEach(c => { if (P[c]) s += Math.abs(px(c) - x) * (P[c].direct ? 10 : 1); }); }); return s; }
+  gens.forEach(g0 => { build(g0); let x = 0; rowsB[g0].forEach(b => { blocks[b].c = x + blocks[b].w / 2; x += blocks[b].w + GAP; }); rowsB[g0].forEach(b => blocks[b].c -= x / 2); });
+  settle(10);
+  // move and flip whole chains while the lines get shorter
+  const tSift = performance.now();
+  for (let pass = 0; pass < 8 && performance.now() - tSift < 3000; pass++) {
+    let moved = false;
+    const order = pass % 2 ? gens.slice().reverse() : gens;
+    order.forEach(g0 => {
+      const ch = chainsByRow[g0];
+      ch.slice().forEach(c => {
+        const i0 = ch.indexOf(c); ch.splice(i0, 1);
+        let bi = i0, bm = false, bc = Infinity;
+        for (const flip of [false, true]) {
+          if (flip) { if (c.seq.length < 2) continue; mirror(c); }
+          for (let i = 0; i <= ch.length; i++) { ch.splice(i, 0, c); build(g0); place(rowsB[g0]); const v = cost(); if (v < bc - 0.5) { bc = v; bi = i; bm = flip; } ch.splice(i, 1); }
+          if (flip) mirror(c);
+        }
+        if (bm) mirror(c);
+        ch.splice(bi, 0, c); build(g0); place(rowsB[g0]); if (bi !== i0 || bm) moved = true;
+      });
+    });
+    settle(4);
+    if (!moved) break;
+  }
+  // last, let single couples/people move where that still shortens the lines
+  for (let pass = 0; pass < 4 && performance.now() - tSift < 5000; pass++) {
+    let moved = false;
+    gens.forEach(g0 => {
+      const row = rowsB[g0];
+      row.slice().forEach(b => {
+        const i0 = row.indexOf(b); row.splice(i0, 1);
+        let bi = i0, bc = Infinity;
+        for (let i = 0; i <= row.length; i++) { row.splice(i, 0, b); place(row); const c = cost(); if (c < bc - 0.5) { bc = c; bi = i; } row.splice(i, 1); }
+        row.splice(bi, 0, b); place(row); if (bi !== i0) moved = true;
+      });
+    });
+    settle(4);
+    if (!moved) break;
+  }
+  // node positions (x along the band, y by generation) and the connecting lines
+  let minX = Infinity, maxX = -Infinity;
+  Object.keys(P).forEach(id => { minX = Math.min(minX, px(id) - W / 2); maxX = Math.max(maxX, px(id) + W / 2); });
+  const NODE = {}; Object.keys(P).forEach(id => NODE[id] = { x: px(id) - minX + 200, y: (gen[id] - gens[0]) * ROW + H / 2 });
+  const LINKS = [];
+  Object.values(F).forEach((f, fi) => {
+    const par = [f.husband, f.wife].filter(y => y && P[y]); if (!par.length) return;
+    const fx = par.reduce((s, y) => s + NODE[y].x, 0) / par.length, py = Math.max(...par.map(y => NODE[y].y)), drop = py + H / 2 + 6;
+    par.forEach(y => LINKS.push({ v: y, w: "F:" + f.id, points: [{ x: NODE[y].x, y: NODE[y].y + H / 2 }, { x: NODE[y].x, y: drop }, { x: fx, y: drop }] }));
+    f.children.forEach(c => {
+      if (!P[c]) return;
+      const cy = NODE[c].y, bus = cy - H / 2 - (ROW - H) / 2 + ((fi % 3) - 1) * 6;
+      LINKS.push({ v: "F:" + f.id, w: c, points: [{ x: fx, y: drop }, { x: fx, y: bus }, { x: NODE[c].x, y: bus }, { x: NODE[c].x, y: cy - H / 2 }] });
+    });
+  });
+  const g = { node: id => NODE[id], edges: () => LINKS, edge: e => e, graph: () => ({ width: maxX - minX + 400, height: (gens[gens.length - 1] - gens[0]) * ROW + H }) };
+  GW = g.graph().width + 160; GH = g.graph().height; R = GW / (2 * Math.PI);
+  controls.maxDistance = R * 7;
+  const rows = [...new Set(Object.values(P).map(p => Math.round(g.node(p.id).y)))];
+  rows.forEach(y => {
+    const pts = []; for (let i = 0; i <= 180; i++) { const th = i / 180 * 2 * Math.PI; pts.push(new THREE.Vector3((R - 4) * Math.sin(th), (GH / 2 - y) * YS - H * 0.9, (R - 4) * Math.cos(th))); }
+    world.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), ringMat));
+  });
+  g.edges().forEach(e => {
+    const raw = g.edge(e).points, pts = [];
+    for (let i = 0; i < raw.length - 1; i++) {
+      const a = raw[i], b = raw[i + 1], n = Math.max(1, Math.ceil(Math.abs(b.x - a.x) / 40));
+      for (let j = 0; j < n; j++) pts.push(to3(a.x + (b.x - a.x) * j / n, a.y + (b.y - a.y) * j / n));
+    }
+    pts.push(to3(raw[raw.length - 1].x, raw[raw.length - 1].y));
+    const famId = (e.v.startsWith("F:") ? e.v : e.w).slice(2), person = e.v.startsWith("F:") ? e.w : e.v, fam = F[famId];
+    const direct = fam && famDirect(fam) && P[person] && P[person].direct;
+    let obj, mat;
+    if (direct) {
+      mat = new THREE.MeshBasicMaterial({ color: lineColor(P[person].line), transparent: true, opacity: 1 });
+      obj = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), Math.max(8, pts.length * 2), 3.2, 6, false), mat);
+    } else {
+      mat = new THREE.LineBasicMaterial({ color: new THREE.Color(cssVar("--edge")), transparent: true, opacity: 0.7 });
+      obj = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), mat);
+    }
+    world.add(obj);
+    edges.push({ mat, person, fam: famId, base: mat.color.clone(), baseOpacity: mat.opacity });
+  });
+  Object.values(P).forEach(p => {
+    const n = g.node(p.id), pos = to3(n.x, n.y), nor = normalAt(n.x);
+    const mat = new THREE.MeshBasicMaterial({ color: lineColor(p.line), transparent: true, opacity: p.living ? 0.55 : 1 });
+    const mesh = new THREE.Mesh(dotGeo, mat); mesh.position.copy(pos); mesh.userData.id = p.id; world.add(mesh);
+    const el = document.createElement("div");
+    el.className = ["lbl", "line-" + p.line, p.living ? "living" : "", p.memory ? "memory" : "", p.direct ? "direct" : "", p.id === D.root ? "root" : ""].join(" ");
+    el.setAttribute("dir", "auto"); el.setAttribute("role", "button"); el.tabIndex = 0;
+    el.setAttribute("aria-label", p.name + ", " + p.relHe);
+    el.innerHTML = esc(p.name) + (p.years ? "<small dir=\"ltr\">" + esc(p.years) + "</small>" : "");
+    el.addEventListener("click", ev => { ev.stopPropagation(); select(p.id); });
+    el.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); select(p.id); } });
+    const lab = new THREE.CSS2DObject(el); lab.position.copy(pos); world.add(lab);
+    items[p.id] = { pos, nor, mesh, mat, el, lab, shown: true, mid: false };
+  });
+  }
+
+  // ---- view helpers ----
+  let tween = null;
+  function flyTo(pos, target, ms) {
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    tween = { p0: camera.position.clone(), t0: controls.target.clone(), p1: pos, t1: target, start: performance.now(), ms: reduce ? 1 : (ms || 900) };
+  }
+  function personView(id, dist) {
+    const it = items[id]; dist = dist || 820;
+    return [it.pos.clone().add(it.nor.clone().multiplyScalar(dist)).add(new THREE.Vector3(0, dist * 0.18, 0)), it.pos.clone()];
+  }
+  function overview() { flyTo(new THREE.Vector3(0, GH * YS * 0.9, R * 2.5), new THREE.Vector3(0, 0, 0), 1100); }
+  addEventListener("resize", () => {
+    camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth, innerHeight); labelRenderer.setSize(innerWidth, innerHeight);
+  });
+  const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(), vdir = new THREE.Vector3();
+  // where a ray meets the family's cylinder (distance along the ray), or -1
+  function hitCyl(o, d) {
+    const a = d.x * d.x + d.z * d.z; if (a < 1e-9) return -1;
+    const b = 2 * (o.x * d.x + o.z * d.z), c = o.x * o.x + o.z * o.z - R * R, disc = b * b - 4 * a * c;
+    if (disc < 0) return -1;
+    const s = Math.sqrt(disc), t1 = (-b - s) / (2 * a), t2 = (-b + s) / (2 * a), t = t1 > 1 ? t1 : t2 > 1 ? t2 : -1;
+    return t > 0 && Math.abs(o.y + d.y * t) <= GH * YS / 2 + ROW * YS * 2 ? t : -1;
+  }
+  // the turning point follows the view: it becomes whatever is in the middle of the screen
+  function retarget() {
+    if (tween) return;
+    camera.getWorldDirection(vdir);
+    const t = hitCyl(camera.position, vdir), cur = camera.position.distanceTo(controls.target);
+    controls.target.copy(camera.position).addScaledVector(vdir, t > 0 ? Math.max(120, t) : Math.max(300, cur));
+  }
+  let retT = null;
+  controls.addEventListener("end", () => { clearTimeout(retT); retT = setTimeout(retarget, 60); });
+  // fly toward the point under (x, y); k > 0 forward, k < 0 back
+  function flyToward(x, y, k, smooth) {
+    mouse.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1); ray.setFromCamera(mouse, camera);
+    const d = ray.ray.direction.clone(), t = hitCyl(camera.position, d);
+    const step = Math.max(t > 0 ? t : camera.position.distanceTo(controls.target), 200) * k;
+    const np = camera.position.clone().addScaledVector(d, step), nt = controls.target.clone().addScaledVector(d, step);
+    if (k < 0 && np.length() > R * 9) return;
+    if (smooth) { flyTo(np, nt, 320); setTimeout(retarget, 340); return; }
+    tween = null; camera.position.copy(np); controls.target.copy(nt);
+    clearTimeout(retT); retT = setTimeout(retarget, 140);
+  }
+  addEventListener("wheel", e => {
+    if (!built || (e.target.closest && e.target.closest(".panel, .ctrl, .ctrl-pill, .lightbox, .results, .hint, .toast"))) return;
+    e.preventDefault(); e.stopPropagation();
+    let dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1);
+    if (e.ctrlKey) dy *= 4; // a trackpad pinch arrives as a wheel event with ctrlKey
+    flyToward(e.clientX, e.clientY, Math.max(-0.4, Math.min(0.4, -dy * 0.0011)));
+  }, { capture: true, passive: false });
+  document.getElementById("zin").onclick = () => flyToward(innerWidth / 2, innerHeight / 2, 0.35, true);
+  document.getElementById("zout").onclick = () => flyToward(innerWidth / 2, innerHeight / 2, -0.5, true);
+  // arrows move, + and - fly forward and back (not while typing)
+  document.addEventListener("keydown", e => {
+    const tag = (e.target && e.target.tagName) || "";
+    if (!built || /^(INPUT|TEXTAREA|SELECT)$/.test(tag) || (e.target.closest && e.target.closest(".panel, .lightbox")) || e.metaKey || e.ctrlKey || e.altKey) return;
+    const right = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 0), up = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 1);
+    const s = camera.position.distanceTo(controls.target) * 0.12;
+    const mv = { ArrowLeft: right.multiplyScalar(-s), ArrowRight: right.multiplyScalar(s), ArrowUp: up.multiplyScalar(s), ArrowDown: up.multiplyScalar(-s) }[e.key];
+    if (mv) { e.preventDefault(); tween = null; camera.position.add(mv); controls.target.add(mv); return; }
+    if (e.key === "+" || e.key === "=") { e.preventDefault(); flyToward(innerWidth / 2, innerHeight / 2, 0.25, true); }
+    if (e.key === "-" || e.key === "_") { e.preventDefault(); flyToward(innerWidth / 2, innerHeight / 2, -0.35, true); }
+  });
+  document.getElementById("btn-all").onclick = overview;
+  document.getElementById("btn-me").onclick = () => select(D.root);
+  document.getElementById("btn-clear").onclick = () => setLine(null);
+  document.getElementById("btn-legend").onclick = () => document.body.classList.toggle("legend-toggled");
+
+  // name cards don't catch the mouse or fingers (so dragging works anywhere); a click or tap finds the card under it
+  function labelAt(x, y) {
+    let best = null, bz = -Infinity;
+    for (const id in items) {
+      const it = items[id]; if (!it.shown) continue;
+      const r = it.el.getBoundingClientRect();
+      if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) { const z = +it.el.style.zIndex || 0; if (z > bz) { bz = z; best = id; } }
+    }
+    return best;
+  }
+  let downAt = null;
+  renderer.domElement.addEventListener("pointerdown", e => { downAt = [e.clientX, e.clientY]; tween = null; });
+  renderer.domElement.addEventListener("pointerup", e => {
+    if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) return;
+    const lid = labelAt(e.clientX, e.clientY); if (lid) { select(lid); return; }
+    mouse.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(mouse, camera);
+    const hit = ray.intersectObjects(Object.values(items).map(i => i.mesh))[0];
+    if (hit) select(hit.object.userData.id);
+  });
+  let hoverQ = null;
+  renderer.domElement.addEventListener("pointermove", e => {
+    if (e.buttons || e.pointerType !== "mouse" || hoverQ) return;
+    hoverQ = requestAnimationFrame(() => { hoverQ = null; renderer.domElement.style.cursor = labelAt(e.clientX, e.clientY) ? "pointer" : ""; });
+  });
+
+  // ---- a person's whole line: ancestors and descendants ----
+  function lineSet(id) {
+    const set = new Set([id]);
+    (function up(x) { const f = F[P[x].parentFamily]; if (!f) return; [f.husband, f.wife].forEach(y => { if (y && P[y] && !set.has(y)) { set.add(y); up(y); } }); })(id);
+    (function down(x) { (P[x].families || []).forEach(fid => F[fid].children.forEach(c => { if (P[c] && !set.has(c)) { set.add(c); down(c); } })); })(id);
+    return set;
+  }
+  let current = null, active = null, activeId = null;
+  function setLine(id) {
+    activeId = id && P[id] ? id : null;
+    active = activeId ? lineSet(activeId) : null;
+    const hl = id ? lineColor(P[id].line) : null;
+    Object.entries(items).forEach(([pid, it]) => {
+      const on = !active || active.has(pid);
+      it.el.classList.toggle("dim", !on); it.el.classList.toggle("sel", pid === id);
+      it.mat.opacity = on ? (P[pid].living ? 0.55 : 1) : 0.3;
+    });
+    edges.forEach(e => {
+      const f = F[e.fam];
+      const on = active && active.has(e.person) && f && f.children.some(c => active.has(c)) && [f.husband, f.wife].some(x => x && active.has(x));
+      if (!active) { e.mat.color.copy(e.base); e.mat.opacity = e.baseOpacity; }
+      else if (on) { e.mat.color.copy(hl); e.mat.opacity = 1; }
+      else { e.mat.color.copy(e.base); e.mat.opacity = 0.2; }
+    });
+  }
+
+  // ---- render loop: cards only on the near, facing side ----
+  const NEAR = 1900, MID = 1150, tmp = new THREE.Vector3();
+  function frame(now) {
+    if (tween) {
+      const k = Math.min(1, (now - tween.start) / tween.ms), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+      camera.position.lerpVectors(tween.p0, tween.p1, e); controls.target.lerpVectors(tween.t0, tween.t1, e);
+      if (k >= 1) tween = null;
+    }
+    controls.update();
+    // pinching in never gets stuck on a point: the turning point keeps moving ahead of the camera
+    if (!tween && camera.position.distanceTo(controls.target) < 70) { camera.getWorldDirection(vdir); controls.target.copy(camera.position).addScaledVector(vdir, 180); }
+    const cp = camera.position;
+    for (const id in items) {
+      const it = items[id];
+      tmp.copy(cp).sub(it.pos); const dist = tmp.length(), facing = it.nor.dot(tmp) > -0.05 * dist;
+      const show = facing && (dist < NEAR || id === current);
+      if (show !== it.shown) { it.lab.visible = show; it.shown = show; }
+      const mid = dist > MID && id !== current;
+      if (show && mid !== it.mid) { it.el.classList.toggle("mid", mid); it.mid = mid; }
+    }
+    renderer.render(scene, camera); labelRenderer.render(scene, camera);
+    requestAnimationFrame(frame);
+  }
+
+  // ---- search ----
+  const q = document.getElementById("q"), res = document.getElementById("results");
+  const norm = s => String(s || "").toLowerCase().replace(/["'״׳]/g, "");
+  function searchInto(input, box) {
+    const v = norm(input.value.trim());
+    if (!v) { box.hidden = true; return; }
+    const hits = Object.values(P).filter(p => !p.priv && norm(p.name + " " + (p.full || "") + " " + (p.married || "")).includes(v)).slice(0, 30);
+    box.innerHTML = hits.length ? hits.map(p => '<button type="button" data-id="' + esc(p.id) + '"><bdi>' + esc(p.name) + "</bdi><small>" + esc(p.relHe) + (p.years ? " · " + esc(p.years) : "") + "</small></button>").join("") : '<button type="button" disabled>לא נמצא אדם בשם הזה</button>';
+    box.hidden = false;
+  }
+  q.addEventListener("input", () => searchInto(q, res));
+  res.addEventListener("click", e => { const b = e.target.closest("button[data-id]"); if (b) { res.hidden = true; q.value = ""; select(b.dataset.id); } });
+  q.addEventListener("keydown", e => { if (e.key === "Enter") { const b = res.querySelector("button[data-id]"); if (b) b.click(); } if (e.key === "Escape") { res.hidden = true; q.blur(); } });
+  document.addEventListener("keydown", e => {
+    if (e.key === "/" && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName)) { e.preventDefault(); q.focus(); }
+    if (e.key === "Escape") { if (document.querySelector(".lightbox")) closeLightbox(); else closePanel(); }
+  });
+
+  // ---- the control card: minimise it to a small button, or drag it anywhere (remembered on this device) ----
+  const store = { get(k) { try { return JSON.parse(localStorage.getItem("fam:" + k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem("fam:" + k, JSON.stringify(v)); } catch (e) {} } };
+  const ctrlEl = document.getElementById("ctrl"), ctrlHead = document.getElementById("ctrl-head"), pill = document.getElementById("ctrl-pill");
+  let ctrlPos = store.get("ctrlPos");
+  function placeCtrl() {
+    const free = ctrlPos && innerWidth > 700;
+    [ctrlEl, pill].forEach(el => { el.classList.toggle("moved", !!free); if (!free) el.style.left = el.style.top = ""; });
+    if (!free) return;
+    const w = ctrlEl.offsetWidth || 370, x = Math.min(Math.max(8, ctrlPos.x), innerWidth - Math.min(w, innerWidth - 16) - 8), y = Math.min(Math.max(8, ctrlPos.y), innerHeight - 60);
+    ctrlEl.style.left = pill.style.left = x + "px"; ctrlEl.style.top = pill.style.top = y + "px";
+  }
+  function setMin(on) { document.body.classList.toggle("ctrl-min", on); store.set("ctrlMin", on); placeCtrl(); (on ? pill : document.getElementById("ctrl-min")).focus(); }
+  document.getElementById("ctrl-min").onclick = () => setMin(true);
+  pill.onclick = () => setMin(false);
+  if (store.get("ctrlMin")) document.body.classList.add("ctrl-min");
+  placeCtrl(); addEventListener("resize", placeCtrl);
+  ctrlHead.addEventListener("pointerdown", e => {
+    if (innerWidth <= 700 || e.button !== 0 || e.target.closest("button, input, a")) return;
+    e.preventDefault();
+    const r = ctrlEl.getBoundingClientRect(), ox = e.clientX - r.left, oy = e.clientY - r.top;
+    ctrlHead.setPointerCapture(e.pointerId); ctrlEl.classList.add("dragging");
+    const mv = ev => { ctrlPos = { x: ev.clientX - ox, y: ev.clientY - oy }; placeCtrl(); };
+    const up = () => { ctrlHead.removeEventListener("pointermove", mv); ctrlHead.removeEventListener("pointerup", up); ctrlHead.removeEventListener("pointercancel", up); ctrlEl.classList.remove("dragging"); store.set("ctrlPos", ctrlPos); };
+    ctrlHead.addEventListener("pointermove", mv); ctrlHead.addEventListener("pointerup", up); ctrlHead.addEventListener("pointercancel", up);
+  });
+  ctrlHead.addEventListener("dblclick", e => { if (e.target.closest("button")) return; ctrlPos = null; store.set("ctrlPos", null); placeCtrl(); });
+  const hintEl = document.getElementById("hint");
+  if (store.get("hintOff")) hintEl.hidden = true;
+  document.getElementById("hint-x").onclick = () => { hintEl.hidden = true; store.set("hintOff", true); };
+
+  // ---- panel ----
+  const panel = document.getElementById("panel");
+  const pbtn = id => P[id] ? '<button class="person-btn line-' + esc(P[id].line) + '" type="button" data-go="' + esc(id) + '"><bdi>' + esc(P[id].name) + "</bdi><small>" + esc(P[id].years || "") + "</small></button>" : "";
+  const spouseWord = p => p.sex === "M" ? "אישה" : p.sex === "F" ? "בעל" : "בן/בת זוג";
+  function familyLinks(p) {
+    const out = [], pf = F[p.parentFamily];
+    if (pf) {
+      const parents = [pf.husband, pf.wife].filter(Boolean);
+      if (parents.length) out.push(["הורים", parents.map(pbtn).join("")]);
+      const sibs = pf.children.filter(c => c !== p.id);
+      if (sibs.length) out.push(["אחים ואחיות", sibs.map(pbtn).join("")]);
+    }
+    (p.families || []).forEach(fid => {
+      const f = F[fid], sp = f.husband === p.id ? f.wife : f.husband;
+      const tag = [f.married ? "נישאו " + f.married : "", f.divorced ? "התגרשו" + (f.divorce ? " " + f.divorce : "") : ""].filter(Boolean).join(" · ");
+      if (sp) out.push([spouseWord(p) + (tag ? " · " + tag : ""), pbtn(sp)]);
+      if (f.children.length) out.push(["ילדים" + (sp && (p.families || []).length > 1 && P[sp] ? " עם " + P[sp].name : ""), f.children.map(pbtn).join("")]);
+    });
+    return out.length ? '<h3>משפחה</h3><div class="fam-links">' + out.map(([l, h]) => '<div class="grp"><div class="lbl2">' + esc(l) + "</div>" + h + "</div>").join("") + "</div>" : "";
+  }
+  // details relatives add on the page (collection "info": {pid, fields, by, at}; the newest value of each field wins)
+  // and their free notes (collection "notes": {pid, text, by, at})
+  let INFO = {}, NOTES = {};
+  const FIELDS = [
+    ["birthName", "שם בלידה", "למשל השם לפני שעוברת"], ["aka", "שמות נוספים וכינויים", ""],
+    ["birthDate", "תאריך לידה", "תאריך מלא, או רק שנה"], ["birthPlace", "מקום לידה", "עיר וארץ"],
+    ["origin", "מאיפה הגיעו", "עיר, אזור וארץ המוצא"], ["aliyah", "עלייה לארץ", "שנה, מאיפה, איך (אונייה, דרך…)"],
+    ["residences", "מקומות מגורים", "ערים, שכונות, שנים"], ["occupation", "עיסוק", ""], ["education", "השכלה ולימודים", ""],
+    ["military", "שירות צבאי או מחתרת", ""], ["languages", "שפות", ""],
+    ["deathDate", "תאריך פטירה", "תאריך מלא, או רק שנה"], ["deathPlace", "מקום פטירה", ""], ["burial", "מקום קבורה", "בית עלמין, גוש, חלקה, שורה"],
+    ["bio", "סיפור חיים", "מה שידוע על חייו או חייה, במילים חופשיות"]];
+  const FLABEL = Object.fromEntries(FIELDS.map(f => [f[0], f[1]])), FMAX = f => f === "bio" ? 4000 : 400;
+  const FIELD_EN = { birthName: "birth name", aka: "other names", birthDate: "birth date", birthPlace: "birthplace", origin: "came from", aliyah: "immigration to the Land of Israel",
+    residences: "places lived", occupation: "occupation", education: "education", military: "military/underground service", languages: "languages",
+    deathDate: "death date", deathPlace: "place of death", burial: "burial place", bio: "life story" };
+  const yrOf = s => { const m = String(s == null ? "" : s).match(/(1[5-9]\d\d|20\d\d)/); return m ? +m[1] : null; };
+  // what the page never keeps, about anyone: phone numbers, email addresses, ID or passport numbers
+  const PRIV = [/[^\s@<>]+@[^\s@<>]+\.[a-z]{2,}/i, /(?<!\d)0[2-9](?:[\s-]?\d){7,8}(?!\d)/, /(?:\+|(?<!\d)00)\d(?:[\s-]?\d){7,}/,
+    /(?<!\d)\d{9,}(?!\d)/, /(?:ת\.?\s?ז\.?|תעודת זהות|מספר זהות|דרכון|passport|\bID\b)[^\d\n]{0,8}\d{5,}/i];
+  const privacyProblem = s => PRIV.some(r => r.test(String(s || ""))) ? "בלי מספרי טלפון, כתובות מייל או מספרי זהות: הדף פתוח לכל מי שהוא משותף איתו." : "";
+  // the starting person (the starting person) are written about in neutral forms ("נולד/ה")
+  const NEUTRAL = new Set([D.root, "I500001"]);
+  const vb = (p, m, f, u) => NEUTRAL.has(p.id) ? u : p.sex === "M" ? m : p.sex === "F" ? f : u;
+  const dateHe = at => +at ? new Date(+at).toLocaleDateString("he-IL") : "";
+  const byHTML = (by, at, pend) => '<span class="byline">' + (by ? '<span data-uid="' + esc(by) + '">קרוב/ת משפחה</span>' : "") + (by && +at ? " · " : "") + esc(dateHe(at)) +
+    (pend ? ' <span class="tag pend">ממתין לאישור</span>' : "") + "</span>";
+  // the MyHeritage tree's facts, sorted into the profile's topics
+  const FACT_TOPIC = { "נולד": "birth", "נולדה": "birth", "נפטר": "death", "נפטרה": "death", "נקבר": "burial", "נקברה": "burial", "עיסוק": "occupation", "תואר": "occupation", "השכלה": "education", "שפות": "languages" };
+  const TOPICS = [["names", "שמות", ["birthName", "aka"]], ["birth", "לידה", ["birthDate", "birthPlace"]], ["origin", "מוצא ומגורים", ["origin"]], ["aliyah", "עלייה לארץ", ["aliyah"]],
+    ["residences", "מגורים", ["residences"]], ["occupation", "עיסוק", ["occupation"]], ["education", "השכלה", ["education"]], ["military", "שירות צבאי", ["military"]],
+    ["languages", "שפות", ["languages"]], ["death", "פטירה", ["deathDate", "deathPlace"]], ["burial", "קבורה", ["burial"]]];
+  const KEY_TOPICS = new Set(["birth", "origin", "aliyah", "occupation", "death", "burial"]);
+  const SUBLBL = { birthName: "בלידה", aka: "נוספים", birthDate: "תאריך", birthPlace: "מקום", deathDate: "תאריך", deathPlace: "מקום" };
+  function detailsHTML(p) {
+    if (p.priv) return "";
+    const inf = INFO[p.id] || {}, facts = p.facts || [], rows = [];
+    const research = {};
+    facts.forEach(([k, v]) => { const t = FACT_TOPIC[k]; if (t) (research[t] = research[t] || []).push([k, v]); });
+    if (p.place) research.origin = [["", p.place]];
+    // the family tree often has no date where the research has a year: show the year rather than "unknown"
+    const yr = String(p.years || "").split("–");
+    [["birth", yr[0]], ["death", yr[1]]].forEach(([t, y]) => { if (/\d{4}/.test(y || "") && !(research[t] || []).some(x => /\d{4}/.test(x[1]))) research[t] = [["", y.trim()], ...(research[t] || []).filter(x => x[1] !== "ללא תאריך")]; });
+    const grave = (p.when || "").match(/נקברה? ב(.+?)(?= ב-\d| בידי|[;(]|$)/);
+    if (grave && !research.burial) research.burial = [["", grave[1].trim()]];
+    const bornHere = /ישראל|ירושלים|פלשתינה|א"י|ארץ ישראל|תל אביב|חיפה|צפת|טבריה|יפו/.test(((research.birth || [])[0] || [])[1] || "") || /ישראל|ירושלים|בארץ/.test((inf.birthPlace || {}).v || "");
+    TOPICS.forEach(([t, label, fs]) => {
+      if (p.living && (t === "death" || t === "burial")) return;
+      const claims = (research[t] || []).map(([k, v]) => esc(v) +
+        (t === "burial" && p.gps ? ' · <a class="cite" href="https://www.google.com/maps?q=' + p.gps[0] + "," + p.gps[1] + '" target="_blank" rel="noopener">מפת הקבר</a>' : "") +
+        '<span class="tag ' + (k === "" ? "rs" : "mh") + '">' + (k === "" ? "מהמחקר" : "עץ MyHeritage") + "</span>");
+      fs.forEach(f => { const o = inf[f]; if (o) claims.push((fs.length > 1 ? '<span class="sublbl">' + SUBLBL[f] + "</span>" : "") + esc(o.v) + '<span class="tag pg">נוסף בדף</span>' + byHTML(o.by, o.at, o.pend)); });
+      const edit = canAdd && db ? '<button class="linkbtn" type="button" data-edit="' + esc(p.id) + '" data-f="' + fs[0] + '">' + (claims.length ? "עריכה" : "הוספה") + "</button>" : "";
+      if (claims.length) rows.push("<dt>" + label + "</dt><dd>" + claims.map((c, i) => '<span class="claim" dir="auto">' + c + (i === claims.length - 1 ? edit : "") + "</span>").join("") + "</dd>");
+      else if (KEY_TOPICS.has(t) && !(t === "aliyah" && bornHere)) rows.push("<dt>" + label + '</dt><dd><span class="unk">לא ידוע</span>' + edit + "</dd>");
+    });
+    facts.filter(([k]) => !FACT_TOPIC[k]).forEach(([k, v]) => rows.push("<dt>" + esc(k) + '</dt><dd><span class="claim" dir="auto">' + esc(v) + '<span class="tag mh">עץ MyHeritage</span></span></dd>'));
+    return '<h3>פרטים אישיים</h3><dl class="facts">' + rows.join("") + "</dl>";
+  }
+  function timelineHTML(p) {
+    const inf = INFO[p.id] || {}, ev = [], parts = String(p.years || "").split("–");
+    const by = yrOf(parts[0]) || yrOf((inf.birthDate || {}).v), dy = parts.length > 1 ? yrOf(parts[1]) : yrOf((inf.deathDate || {}).v);
+    const bPlace = (inf.birthPlace || {}).v;
+    if (by) ev.push([by, vb(p, "נולד", "נולדה", "נולד/ה") + (bPlace ? " ב" + bPlace : "")]);
+    (p.families || []).forEach(fid => {
+      const f = F[fid]; if (!f) return; const sp = f.husband === p.id ? f.wife : f.husband;
+      const my = yrOf(f.married); if (my) ev.push([my, vb(p, "נישא ל", "נישאה ל", "נישא/ה ל") + (sp && P[sp] ? "⁨" + P[sp].name + "⁩" : "בן/בת זוג")]);
+      f.children.forEach(c => { const cy = P[c] && yrOf(String(P[c].years || "").split("–")[0]); if (cy) ev.push([cy, (P[c].sex === "F" ? "נולדה הבת " : P[c].sex === "M" ? "נולד הבן " : "נולד/ה ") + "⁨" + P[c].name + "⁩"]); });
+    });
+    const ay = yrOf((inf.aliyah || {}).v); if (ay) ev.push([ay, vb(p, "עלה לארץ", "עלתה לארץ", "עלה/תה לארץ")]);
+    if (dy) ev.push([dy, vb(p, "נפטר", "נפטרה", "נפטר/ה") + ((inf.deathPlace || {}).v ? " ב" + inf.deathPlace.v : "")]);
+    if (ev.length < 2) return "";
+    ev.sort((a, b) => a[0] - b[0]);
+    return '<h3>ציר חיים</h3><ul class="tl">' + ev.map(([y, t]) => '<li><span class="yr">' + y + "</span> " + esc(t) + "</li>").join("") + "</ul>";
+  }
+  function notesSecHTML(p) {
+    if (!db || p.priv) return "";
+    const ns = NOTES[p.id] || [];
+    let h = '<section class="notes-sec"><h3>הערות ומידע נוסף</h3>';
+    h += '<p class="note">כל מה שלא נכנס לשדות: סיפורים וזיכרונות, מסמכים ותמונות שיש במשפחה, מי עוד יכול לדעת, שאלות פתוחות. מצאתם טעות, למשל בקשר משפחתי? כתבו כאן. הכול נבדק, ומופיע באתר רק אחרי אישור.' +
+      (p.living ? " על קרובים בחיים כדאי לכתוב רק מה שהם עצמם היו רוצים שהמשפחה תראה." : "") + "</p>";
+    if (ns.length) h += '<div class="pnotes">' + ns.map(n => '<div class="pnote"><div class="body" dir="auto">' + esc(n.text) + '</div><div class="meta">' + byHTML(n.by, n.at, n.pend) +
+      (canAdd && db && (isOwner || !n.by || n.by === me) ? '<button class="del" type="button" data-delnote="' + esc(n.id) + '">מחיקה</button>' : "") + "</div></div>").join("") + "</div>";
+    else h += '<p class="note">עדיין אין הערות.</p>';
+    if (canAdd && db) h += '<form class="note-form" id="notef" data-pid="' + esc(p.id) + '"><label class="flabel" for="note-text" style="font:700 13px var(--f-body);color:var(--muted)">הערה או תיקון</label>' +
+      '<textarea id="note-text" rows="3" maxlength="2000" placeholder="מה עוד ידוע על ' + esc(p.name) + '? כדאי לכתוב גם מאיפה זה ידוע."></textarea><p class="err" id="note-err" role="alert"></p>' +
+      '<div class="row"><button class="btn primary" type="submit" id="note-save">המשך לשליחה</button></div></form>';
+    else if (db) h += '<p class="note">כדי להוסיף הערות צריך הרשאת עריכה בדף (Contributor ומעלה).</p>';
+    return h + "</section>";
+  }
+  function personHTML(p) {
+    let h = '<button class="x" type="button" aria-label="סגירה" data-close>×</button>';
+    h += '<h2 dir="auto">' + esc(p.name) + "</h2>";
+    if (p.full) h += '<p class="full" dir="auto">' + esc(p.full) + "</p>";
+    if (p.married) h += '<p class="full">שם לאחר נישואין: <bdi>' + esc(p.married) + "</bdi></p>";
+    h += '<p class="relrow">' + esc(p.relHe) + (p.years ? ' · <span style="color:var(--muted)" dir="ltr">' + esc(p.years) + "</span>" : "") + "</p>";
+    const chips = ['<span class="chip ln">' + esc(LINE[p.line]) + "</span>"];
+    if (p.shown) chips.push('<span class="chip ' + p.shown + '">' + GRADE[p.shown] + "</span>");
+    if (p.direct && p.id !== D.root) chips.push('<span class="chip plain">קו ישיר</span>');
+    if (p.living) chips.push('<span class="chip plain">בחיים</span>');
+    if (p.memory) chips.push('<span class="chip mem">זיכרון משפחתי</span>');
+    h += '<div class="chips">' + chips.join("") + "</div>";
+    if (p.held && p.grade !== p.shown) h += '<p class="note">לפי הרשומות שלהם עצמם הדירוג הוא "' + GRADE[p.grade] + '". הם מוצגים כ"' + GRADE[p.shown] + '" כי חוליה אחת בדרך אל הדורות הצעירים עדיין לא הוכחה ברשומה.</p>';
+    if (p.added) h += '<p class="note">' + esc(p.added) + ".</p>";
+    if (p.diedOnPage) h += '<p class="note">הפטירה נוספה בדף על ידי קרוב משפחה.</p>';
+    h += actionsHTML(p);
+    if (p.priv) h += '<p class="note">פרטים של קרובים בחיים אינם מוצגים בדף הפתוח.</p>';
+    else if (p.living) h += '<p class="note">מהמחקר נשמרים על קרובים בחיים רק שם ושנת לידה. כל מה שמופיע כאן מעבר לזה נוסף בדף על ידי בני המשפחה.' +
+      (canAdd && db && p.id !== D.root ? '<button class="linkbtn" type="button" data-edit="' + esc(p.id) + '" data-mode="death">' + vb(p, "נפטר? עדכון", "נפטרה? עדכון", "נפטר/ה? עדכון") + "</button>" : "") + "</p>";
+    h += detailsHTML(p) + timelineHTML(p);
+    if (p.when) h += "<h3>תולדות חיים, לפי המחקר</h3><p>" + esc(p.when) + "</p>";
+    const bio = (INFO[p.id] || {}).bio;
+    if (bio) h += '<h3>סיפור חיים <span class="tag pg">נוסף בדף</span></h3><div class="text" dir="auto">' + esc(bio.v).replace(/\n/g, "<br>") + '</div><p class="note">' + byHTML(bio.by, bio.at, bio.pend) + "</p>";
+    if (p.text && p.addedDoc) h += '<h3>מה ידוע</h3><div class="text" dir="auto">' + esc(p.text).replace(/\n/g, "<br>") + "</div>";
+    else if (p.text) {
+      const en = p.textLang === "en";
+      h += "<h3>מה אומרות הרשומות</h3>" + (en ? '<p class="en-note">הנוסח המלא של המחקר כתוב כרגע באנגלית.</p>' : "") +
+        '<div class="text"' + (en ? ' lang="en" dir="ltr"' : "") + ">" + cited(p.text, en) + "</div>";
+    }
+    if (p.photos && p.photos.length) h += '<h3>תמונות ומסמכים</h3><div class="photos">' + p.photos.map((ph, i) =>
+      '<button type="button" class="' + (ph.kind === "document" ? "doc" : "") + '" data-ph="' + i + '" aria-label="' + esc(ph.caption) + '"><img loading="lazy" src="' + esc(ph.src) + '" alt="' + esc(ph.caption) + '"></button>').join("") + "</div>";
+    const keys = (p.cites || []).filter(k => SRC[k]);
+    if (keys.length || p.myheritage) h += '<h3>רשומות ומקורות</h3><ul class="links">' + keys.map(k => '<li><a href="' + esc(SRC[k].url) + '" target="_blank" rel="noopener" dir="auto">' + esc(SRC[k].title) + "</a>" + (SRC[k].access ? ' <span class="note">· ' + esc(SRC[k].access) + "</span>" : "") + "</li>").join("") +
+      (p.myheritage ? '<li><a href="' + esc(p.myheritage) + '" target="_blank" rel="noopener">הפרופיל בעץ ה-MyHeritage של המשפחה</a> <span class="note">· לחברי אתר המשפחה</span></li>' : "") + "</ul>";
+    if (p.notes && p.notes.length) h += '<h3>הערות בעץ ה-MyHeritage</h3><details class="notes"><summary>הצגת ההערות</summary><div class="text" dir="auto">' + p.notes.map(n => esc(n).replace(/\n/g, "<br>")).join("<hr>") + "</div></details>";
+    return h + familyLinks(p) + notesSecHTML(p);
+  }
+  function actionsHTML(p) {
+    if (p.priv) return "";
+    const b = [];
+    if (canAdd && db) b.push('<button class="btn primary" type="button" data-edit="' + esc(p.id) + '">הצעת תיקון או פרטים</button>');
+    if (sample) b.push('<button class="btn" type="button" data-askabout="' + esc(p.id) + '">שאלה על ' + esc(p.name) + "</button>");
+    if (canAdd) b.push('<button class="btn" type="button" data-add="' + esc(p.id) + '">הצעת קרוב משפחה</button>');
+    if (p.addedDoc && canAdd && (isOwner || !p.addedBy || p.addedBy === me)) b.push('<button class="btn" type="button" data-del="' + esc(p.addedDoc) + '">מחיקה מהמפה</button>');
+    return b.length ? '<div class="acts top">' + b.join("") + "</div>" : "";
+  }
+  function notesHTML() {
+    let h = '<button class="x" type="button" aria-label="סגירה" data-close>×</button><h2>על האילן</h2>';
+    if (D.intro) h += "<p>" + cited(D.intro) + "</p>";
+    if (D.questions.length) h += '<h3>שאלות פתוחות</h3><ul class="qs">' + D.questions.map(x => "<li><b>" + cited(x.q) + "</b><span>" + cited(x.detail || "") + "</span></li>").join("") + "</ul>";
+    if (D.searched.length) h += '<h3>מה חיפשנו ומה יצא</h3><ul class="qs">' + D.searched.map(x => "<li><b>" + cited(x.what) + "</b><span>" + cited(x.result || "") + "</span></li>").join("") + "</ul>" +
+      (D.catalog ? '<p class="note"><button class="linkbtn" type="button" data-where="months">היומן המלא, לפי חודש: איפה חיפשנו</button></p>' : "");
+    const groups = {}; Object.values(SRC).forEach(s => (groups[s.kind || "אחר"] = groups[s.kind || "אחר"] || []).push(s));
+    h += "<h3>כל המקורות</h3>" + Object.keys(groups).sort().map(kd => '<p class="note"><b>' + esc(kd) + '</b></p><ul class="links">' + groups[kd].map(s => '<li><a href="' + esc(s.url) + '" target="_blank" rel="noopener" dir="auto">' + esc(s.title) + "</a>" + (s.access ? ' <span class="note">· ' + esc(s.access) + "</span>" : "") + "</li>").join("") + "</ul>").join("");
+    if ((D.access_notes || []).length) h += '<h3>גישה לקישורים</h3><ul class="qs">' + D.access_notes.map(a => "<li><span>" + cited(a) + "</span></li>").join("") + "</ul>";
+    if (D.versions.length) h += '<h3>מה השתנה</h3><ul class="qs">' + D.versions.slice().reverse().map(v => "<li><b>גרסה " + esc(v.v) + " · " + esc(v.date) + "</b><span>" + cited(v.notes) + "</span></li>").join("") + "</ul>";
+    return h;
+  }
+  // "Where we searched": the dated search log (by month) and the whole source catalogue (data.json "catalog").
+  const ST_HE = { found: "נמצא מידע", none: "לא נמצא", blocked: "לא נבדק: חסום", ask: "אין חיפוש מקוון: צריך לפנות" };
+  const SHUT = { blocked: 1, ask: 1 };
+  const srcName = x => /^https:\/\//.test(x.u || "") ? '<a href="' + esc(x.u) + '" target="_blank" rel="noopener" dir="auto">' + esc(x.n) + "</a>" : '<span dir="auto">' + esc(x.n) + "</span>";
+  function whereHTML(view) {
+    const C = D.catalog || { groups: [], access: {} };
+    const all = []; C.groups.forEach(g => g.items.forEach(x => all.push(x)));
+    const read = x => x.log.some(e => !SHUT[e.s]), toAsk = x => x.log.some(e => e.s === "ask");
+    const done = all.filter(read), shut = all.filter(x => x.log.length && !read(x)), ask = shut.filter(toAsk);
+    let h = '<button class="x" type="button" aria-label="סגירה" data-close>×</button><h2>איפה חיפשנו</h2>' +
+      '<p class="note">כל אתר וארכיון שבו חיפשנו, לפי חודש, ומה יצא. ב״כל המקורות״ יש גם מקורות שעוד לא נבדקו ומה צריך כדי לבדוק אותם. ' +
+      esc("נבדקו " + done.length + " מתוך " + all.length + " מקורות. ב-" + (shut.length - ask.length) + " נוספים ניסינו ולא הצלחנו (כניסה, בדיקת אבטחה, תשלום או אתר שלא עונה), ול-" + ask.length + " אין חיפוש באינטרנט וצריך לפנות אליהם.") + "</p>" +
+      '<div class="seg" role="tablist" aria-label="תצוגה"><button type="button" role="tab" data-where="months" aria-selected="' + (view !== "all") + '">לפי חודש</button>' +
+      '<button type="button" role="tab" data-where="all" aria-selected="' + (view === "all") + '">כל המקורות</button></div>';
+    if (view !== "all") {
+      const byM = {};
+      C.groups.forEach(g => g.items.forEach(x => x.log.forEach(e => (byM[e.m] = byM[e.m] || { he: e.mHe, rows: [] }).rows.push([x, e]))));
+      const months = Object.keys(byM).sort().reverse();
+      if (!months.length) h += '<p class="note">עוד אין חיפושים ביומן.</p>';
+      months.forEach(m => {
+        const rows = byM[m].rows;
+        h += "<h3>" + esc(byM[m].he) + " · " + esc(rows.length) + " חיפושים</h3><ul class=\"slog\">" + rows.map(([x, e]) =>
+          '<li><div class="sl-head">' + srcName(x) + ' <span class="chip st-' + esc(e.s) + '">' + esc(ST_HE[e.s] || "") + "</span></div>" +
+          '<span class="sl-q"><i>חיפשנו:</i> <bdi>' + esc(e.q) + "</bdi></span>" + '<span class="sl-r"><i>מה יצא:</i> ' + esc(e.r) + "</span></li>").join("") + "</ul>";
+      });
+    } else {
+      C.groups.forEach(g => {
+        h += "<h3>" + esc(g.name) + "</h3><ul class=\"slog\">" + g.items.map(x => {
+          const ok = read(x), ms = [...new Set(x.log.filter(e => !ok || !SHUT[e.s]).map(e => e.mHe))];
+          return '<li><div class="sl-head">' + srcName(x) + ' <span class="chip plain">' + esc(C.access[x.a] || "") + "</span></div>" +
+            (x.w ? '<span class="sl-r">' + esc(x.w) + "</span>" : "") +
+            (x.f ? '<span class="sl-f">ענפים: ' + esc(x.f) + "</span>" : "") +
+            '<span class="sl-when' + (ok ? " done" : "") + '">' + (ok ? "נבדק: " + esc(ms.join(", ")) : toAsk(x) ? "עוד לא נבדק: אין חיפוש באינטרנט, צריך לפנות" : ms.length ? "עוד לא נבדק: ניסינו ב" + esc(ms.join(", ")) + " והיה חסום" : "עוד לא נבדק") + "</span>" +
+            (x.next ? '<span class="sl-next"><i>הצעד הבא:</i> ' + esc(x.next) + "</span>" : "") + "</li>";
+        }).join("") + "</ul>";
+      });
+    }
+    return h;
+  }
+  let panelMode = null;
+  function openPanel(html, line, mode) {
+    panelMode = mode || "person";
+    panel.className = "panel line-" + (line || "home") + " mode-" + panelMode; panel.innerHTML = html; panel.scrollTop = 0;
+    document.body.classList.add("panel-open"); document.body.classList.toggle("panel-tall", panelMode === "add" || panelMode === "ask" || panelMode === "edit");
+    fillNames();
+  }
+  function closePanel() { document.body.classList.remove("panel-open", "panel-tall"); panelMode = null; current = null; Object.values(items).forEach(it => it.el.classList.remove("sel")); try { history.replaceState(null, "", location.pathname + location.search + window.__site.home); } catch (e) {} }
+  function select(id) {
+    if (!P[id]) return;
+    showPerson(id);
+    const [cam, tgt] = personView(id);
+    if (innerWidth <= 700) { const down = new THREE.Vector3(0, -820 * 0.27, 0); cam.add(down); tgt.add(down); } // phone: the person sits above the bottom sheet
+    flyTo(cam, tgt, 1000);
+  }
+  panel.addEventListener("click", e => {
+    const go = e.target.closest("[data-go]"); if (go) { select(go.dataset.go); return; }
+    if (e.target.closest("[data-close]")) { closePanel(); return; }
+    const wv = e.target.closest("[data-where]"); if (wv) { openPanel(whereHTML(wv.dataset.where), "home", "where"); return; }
+    const ad = e.target.closest("[data-add]"); if (ad) { openAdd(ad.dataset.add); return; }
+    const dl = e.target.closest("[data-del]"); if (dl) { delAdded(dl); return; }
+    const ed = e.target.closest("[data-edit]"); if (ed) { openEdit(ed.dataset.edit, ed.dataset.f, ed.dataset.mode); return; }
+    const dn = e.target.closest("[data-delnote]"); if (dn) { delNote(dn); return; }
+    const bk = e.target.closest("[data-back]"); if (bk && P[bk.dataset.back]) { showPerson(bk.dataset.back); return; }
+    const ak = e.target.closest("[data-askabout]"); if (ak && P[ak.dataset.askabout]) { openAsk("מה ידוע על " + P[ak.dataset.askabout].name + "?"); return; }
+    const ph = e.target.closest("[data-ph]"); if (ph && current && panelMode === "person") openLightbox(P[current].photos[+ph.dataset.ph]);
+  });
+  document.getElementById("btn-notes").onclick = () => openPanel(notesHTML(), "home", "notes");
+  document.getElementById("btn-where").onclick = () => openPanel(whereHTML("months"), "home", "where");
+  document.getElementById("btn-add").onclick = () => openAdd(current || D.root);
+  document.getElementById("btn-ask").onclick = () => openAsk();
+  function openLightbox(ph) {
+    const lb = document.createElement("div"); lb.className = "lightbox"; lb.setAttribute("role", "dialog"); lb.setAttribute("aria-label", ph.caption);
+    lb.innerHTML = '<button class="x" type="button" aria-label="סגירת התמונה">×</button><figure><img src="' + esc(ph.src) + '" alt="' + esc(ph.caption) + '"><figcaption dir="auto">' + esc(ph.caption) + "</figcaption></figure>";
+    lb.addEventListener("click", e => { if (e.target === lb || e.target.closest(".x")) closeLightbox(); });
+    document.body.appendChild(lb); lb.querySelector(".x").focus();
+  }
+  function closeLightbox() { const lb = document.querySelector(".lightbox"); if (lb) lb.remove(); }
+  addEventListener("hashchange", () => { const id = window.__site.hashId(); if (id && P[id] && id !== current) select(id); });
+
+  // ---- toast ----
+  const toastEl = document.createElement("div"); toastEl.className = "toast"; toastEl.setAttribute("role", "status"); toastEl.hidden = true; document.body.appendChild(toastEl);
+  let toastT = null;
+  function showToast(t, ms) { toastEl.textContent = t; toastEl.hidden = false; clearTimeout(toastT); if (ms) toastT = setTimeout(() => { toastEl.hidden = true; }, ms); }
+
+  // ---- runtime capabilities (only inside the Claude viewer; elsewhere these features stay hidden) ----
+  const CL = window.claude;
+  const useCap = name => (CL && typeof CL.use === "function") ? Promise.resolve(CL.use(name)).catch(() => null) : Promise.resolve(null);
+  const clone = o => JSON.parse(JSON.stringify(o));
+  const year4 = v => /^\d{4}$/.test(String(v == null ? "" : v).trim()) ? String(v).trim() : "";
+  let db = null, me = null, isOwner = false, canAdd = false, sample = null;
+  let addedDocs = [], addedKey = "", built = false, pendingSelect = null, rebuildT = null;
+  let userNS = null, INFOKEY = "";
+  // re-draw the open profile in place, keeping a half-written note
+  const refreshPerson = () => {
+    if (!(current && P[current] && panelMode === "person")) return;
+    const st = panel.scrollTop, ta = document.getElementById("note-text"), draft = ta ? ta.value : "", foc = !!ta && document.activeElement === ta;
+    openPanel(personHTML(P[current]), P[current].line, "person"); panel.scrollTop = st;
+    const t2 = document.getElementById("note-text"); if (t2) { t2.value = draft; if (foc) t2.focus(); }
+  };
+  function showPerson(id) { current = id; setLine(id); openPanel(personHTML(P[id]), P[id].line, "person"); try { history.replaceState(null, "", "#" + window.__site.prefix + id); } catch (e) {} }
+  // contributors' names, as this viewer may see them (only ids are stored)
+  async function fillNames() {
+    const els = [...panel.querySelectorAll("[data-uid]")]; if (!els.length || !userNS || typeof userNS.profiles !== "function") return;
+    const ps = await userNS.profiles([...new Set(els.map(e => e.dataset.uid))]);
+    els.forEach(e => { const pr = ps && ps[e.dataset.uid]; if (pr && pr.name) e.textContent = pr.name; });
+  }
+
+  // ---- people added from the page: the shared collection "added", merged into the map ----
+  const REL = { child: { M: "בן", F: "בת", U: "ילד/ה" }, spouse: { M: "בן הזוג", F: "בת הזוג", U: "בן/בת הזוג" }, parent: { M: "אבא", F: "אמא", U: "הורה" }, sibling: { M: "אח", F: "אחות", U: "אח/אחות" } };
+  function mergeAdded(docs) {
+    P = clone(P0); F = clone(F0);
+    const famsOf = x => (P[x].families = P[x].families || []);
+    const mk = (fid, h, w, kids) => { F[fid] = { id: fid, husband: h || null, wife: w || null, children: kids || [] }; [h, w].forEach(x => { if (x && !famsOf(x).includes(fid)) famsOf(x).push(fid); }); return F[fid]; };
+    docs.forEach(({ id: docId, data: a }) => {
+      const id = "A_" + docId, of = typeof a.of === "string" && P[a.of] ? a.of : null, name = String(a.name || "").trim().slice(0, 80);
+      if (!of || !name || !REL[a.rel] || P[id]) return;
+      const sex = a.sex === "M" || a.sex === "F" ? a.sex : "U", yb = year4(a.birth), yd = year4(a.death), anc = P[of];
+      const p = { id, name, sex, living: !yd, years: yd ? (yb || "?") + "–" + yd : yb, line: anc.line || "home", families: [], parentFamily: null,
+        relHe: REL[a.rel][sex] + " של " + anc.name, added: (a.pending === true ? "נוסף בדף וממתין לאישור" : "נוסף בדף") + (+a.at ? ", " + new Date(+a.at).toLocaleDateString("he-IL") : ""),
+        addedDoc: docId, addedBy: typeof a.by === "string" ? a.by : null };
+      if (yd && a.note) p.text = String(a.note).slice(0, 600);
+      P[id] = p;
+      const asWife = s => s === "F";
+      if (a.rel === "spouse") {
+        const ancIsWife = asWife(anc.sex) || (anc.sex === "U" && sex === "M");
+        mk("FA_" + docId, ancIsWife ? id : of, ancIsWife ? of : id);
+      } else if (a.rel === "child") {
+        const other = typeof a.with === "string" && P[a.with] ? a.with : null;
+        let f = famsOf(of).map(fid => F[fid]).find(f => f && (other ? [f.husband, f.wife].includes(other) : !(f.husband && f.wife)));
+        if (!f) { const ofIsWife = asWife(anc.sex) || (anc.sex === "U" && other && P[other].sex === "M"); f = mk("FA_" + docId, ofIsWife ? other : of, ofIsWife ? of : other); }
+        f.children.push(id); p.parentFamily = f.id;
+      } else if (a.rel === "parent") {
+        let f = F[anc.parentFamily];
+        if (!f) { f = mk("FA_" + docId, null, null, [of]); anc.parentFamily = f.id; }
+        const slot = sex === "F" ? "wife" : sex === "M" ? "husband" : (!f.husband ? "husband" : "wife");
+        if (f[slot]) { delete P[id]; return; }
+        f[slot] = id; p.families.push(f.id);
+      } else {
+        const f = F[anc.parentFamily];
+        if (!f || ![f.husband, f.wife].some(x => x && P[x])) { delete P[id]; return; }
+        f.children.push(id); p.parentFamily = f.id;
+      }
+    });
+  }
+  function rebuildSoon() {
+    clearTimeout(rebuildT);
+    showToast("מעדכן את המפה…");
+    rebuildT = setTimeout(() => requestAnimationFrame(() => setTimeout(() => {
+      rebuildData(); setSub(); ctxCache = null;
+      buildWorld();
+      toastEl.hidden = true;
+      if (pendingSelect && P[pendingSelect]) { const id = pendingSelect; pendingSelect = null; select(id); showToast("נשלח לבדיקה. עד האישור מופיע רק במכשיר הזה", 4000); }
+      else if (current && !P[current]) closePanel();
+      else { setLine(activeId); refreshPerson(); }
+    }, 0)), 120);
+  }
+  // details added on the page can change what the map draws: a death reported for someone shown as living, or years for someone without them
+  function applyInfo() {
+    Object.entries(INFO).forEach(([pid, inf]) => {
+      const p = P[pid]; if (!p) return;
+      const parts = String(p.years || "").split("–"), dy = yrOf((inf.deathDate || {}).v), by = yrOf(parts[0]) || yrOf((inf.birthDate || {}).v);
+      if (p.living && dy) { p.living = false; p.diedOnPage = true; p.years = (by || "?") + "–" + dy; }
+      else if (p.living && !p.years && by) p.years = String(by);
+      else if (!p.living && !p.years && (by || dy)) p.years = (by || "?") + "–" + (dy || "?");
+    });
+  }
+  function rebuildData() { mergeAdded(addedDocs); applyInfo(); }
+  const structKey = () => JSON.stringify(Object.entries(INFO).map(([pid, inf]) => [pid, yrOf((inf.deathDate || {}).v), yrOf((inf.birthDate || {}).v)]).filter(x => x[1] || x[2]));
+  let infoRaw = "", notesRaw = "";
+  function onInfoChanged() {
+    ctxCache = null;
+    const sk = structKey(), moved = sk !== INFOKEY; INFOKEY = sk;
+    if (!built) return;
+    if (moved) rebuildSoon(); else refreshPerson();
+  }
+  const firsts = {}, dbFirst = Promise.all(["added", "info", "notes"].map(k => new Promise(r => { firsts[k] = r; })));
+  const firstSnap = () => Object.values(firsts).forEach(r => r());
+  (async () => {
+    db = await useCap("db");
+    if (!db) { firstSnap(); return; }
+    const user = await useCap("user"); userNS = user;
+    if (user) {
+      [me, isOwner] = await Promise.all([user.id(), user.isOwner()]);
+      canAdd = (await user.can("data.write")) !== false;
+    } else canAdd = true;
+    document.getElementById("btn-add").hidden = !canAdd;
+    refreshPerson();
+    const slow = setTimeout(() => firstSnap(), 10000);
+    db.collection("added").onSnapshot(snap => {
+      if (!snap.metadata.fromCache) clearTimeout(slow);
+      const docs = snap.docs.map(s => ({ id: s.id, data: s.data() || {} })).sort((x, y) => (+x.data.at || 0) - (+y.data.at || 0));
+      const key = JSON.stringify(docs);
+      firsts.added();
+      if (key === addedKey) return;
+      addedKey = key; addedDocs = docs;
+      if (built) rebuildSoon();
+    }, err => {
+      clearTimeout(slow); firstSnap();
+      if (err && err.code === "revoked") { canAdd = false; document.getElementById("btn-add").hidden = true; refreshPerson(); }
+    });
+    db.collection("info").onSnapshot(snap => {
+      const inf = {};
+      snap.docs.map(s => s.data() || {}).sort((x, y) => (+x.at || 0) - (+y.at || 0)).forEach(d => {
+        if (typeof d.pid !== "string" || !d.fields || typeof d.fields !== "object") return;
+        const o = inf[d.pid] = inf[d.pid] || {};
+        Object.entries(d.fields).forEach(([f, v]) => {
+          if (!FLABEL[f]) return;
+          const s = String(v == null ? "" : v).trim().slice(0, FMAX(f));
+          if (s) o[f] = { v: s, by: typeof d.by === "string" ? d.by : null, at: +d.at || 0, pend: d.pending === true }; else delete o[f];
+        });
+      });
+      firsts.info();
+      const key = JSON.stringify(inf); if (key === infoRaw) return;
+      infoRaw = key; INFO = inf; onInfoChanged();
+    }, () => firsts.info());
+    db.collection("notes").onSnapshot(snap => {
+      const ns = {};
+      snap.docs.map(s => ({ id: s.id, d: s.data() || {} })).sort((x, y) => (+x.d.at || 0) - (+y.d.at || 0)).forEach(({ id, d }) => {
+        if (typeof d.pid !== "string" || typeof d.text !== "string" || !d.text.trim()) return;
+        (ns[d.pid] = ns[d.pid] || []).push({ id, text: d.text.slice(0, 2000), by: typeof d.by === "string" ? d.by : null, at: +d.at || 0, pend: d.pending === true });
+      });
+      firsts.notes();
+      const key = JSON.stringify(ns); if (key === notesRaw) return;
+      notesRaw = key; NOTES = ns; ctxCache = null; if (built) refreshPerson();
+    }, () => firsts.notes());
+  })().catch(() => firstSnap());
+
+  // ---- saving to the page's shared store: one retry on a passing glitch; returns an error message or null ----
+  async function writeDoc(coll, doc) {
+    const ref = db.collection(coll).doc();
+    let x = null;
+    try { await ref.set(doc); return null; } catch (e) { x = e; }
+    if (x && x.code === "unavailable") { await new Promise(r => setTimeout(r, 500 + Math.random() * 700)); try { await ref.set(doc); return null; } catch (e) { x = e; } }
+    const code = x && x.code;
+    if (code === "cancelled") return "לא נשלח.";
+    if (code === "invalid_argument" || code === "revoked") { canAdd = false; document.getElementById("btn-add").hidden = true; }
+    return code === "invalid_argument" ? "אין הרשאה לשמור בדף הזה." : code === "quota_exceeded" ? "המקום לשמירה בדף מלא." : code === "resource_exhausted" ? "יותר מדי שמירות ברגע אחד. נסו שוב בעוד רגע." : "השמירה לא הצליחה. נסו שוב בעוד רגע.";
+  }
+
+  // ---- editing a person's details ----
+  function openEdit(pid, focusF, mode) {
+    const p = P[pid]; if (!p || !canAdd || !db) return;
+    const inf = INFO[pid] || {}, onlyDeath = !!p.living && mode === "death", research = {};
+    (p.facts || []).forEach(([k, v]) => { const t = FACT_TOPIC[k]; if (t) research[t] = (research[t] ? research[t] + " · " : "") + v; });
+    const was = { birthName: p.full, aka: p.married ? "שם לאחר נישואין: " + p.married : "", birthDate: research.birth, deathDate: research.death, burial: research.burial,
+      occupation: research.occupation, education: research.education, languages: research.languages, origin: p.place };
+    const groups = onlyDeath ? [["", ["deathDate"]]] : [["שמות", ["birthName", "aka"]], ["לידה ומוצא", ["birthDate", "birthPlace", "origin", "aliyah"]],
+      ["במהלך החיים", ["residences", "occupation", "education", "military", "languages"]], ...(p.living ? [] : [["פטירה וקבורה", ["deathDate", "deathPlace", "burial"]]]), ["סיפור חיים", ["bio"]]];
+    const FD = Object.fromEntries(FIELDS.map(f => [f[0], f])), fs = groups.flatMap(g => g[1]);
+    let h = '<button class="x" type="button" aria-label="סגירה" data-close>×</button><h2>' + (onlyDeath ? "דיווח על פטירה" : "הצעת תיקון או פרטים") + '</h2><p class="full" dir="auto">' + esc(p.name) + "</p>";
+    h += '<p class="note">' + (onlyDeath ? "כתבו את שנת הפטירה, או את התאריך המלא. אחרי השמירה יהיה אפשר להוסיף לפרופיל פרטים והערות, כמו לכל מי שנפטר."
+      : 'תקנו או השלימו כל שדה שאתם יודעים. לפני השליחה תתבקשו להסביר מה השתנה ומאיפה זה ידוע. ההצעה נבדקת, ומופיעה באתר רק אחרי אישור.' +
+        (p.living ? " על קרובים בחיים: רק מה שהם עצמם היו רוצים שהמשפחה תראה, בלי כתובת מגורים מדויקת." : "")) +
+      " אל תכתבו כאן מספרי טלפון, כתובות מייל או מספרי זהות.</p>";
+    h += '<form class="form" id="editf" novalidate>' + groups.map(([gt, gf]) => (gt ? "<h4>" + gt + "</h4>" : "") + gf.map(f =>
+      '<div><label class="flabel" for="ef-' + f + '">' + FD[f][1] + "</label>" +
+      (f === "bio" ? '<textarea id="ef-bio" rows="7" maxlength="4000" placeholder="' + esc(FD[f][2]) + '"></textarea>' : '<input id="ef-' + f + '" maxlength="400" autocomplete="off" placeholder="' + esc(FD[f][2]) + '">') +
+      (was[f] ? '<p class="was">במחקר ובעץ: <bdi>' + esc(was[f]) + "</bdi></p>" : "") + "</div>").join("")).join("") +
+      '<p class="err" id="ef-err" role="alert"></p><div class="row"><button class="btn primary" type="submit" id="ef-save">המשך לשליחה</button><button class="btn" type="button" data-back="' + esc(pid) + '">ביטול</button></div></form>';
+    openPanel(h, p.line, "edit");
+    const $ = id => document.getElementById(id), err = $("ef-err");
+    fs.forEach(f => { $("ef-" + f).value = (inf[f] || {}).v || ""; });
+    const fe = focusF && $("ef-" + focusF); if (fe) { fe.scrollIntoView({ block: "center" }); if (!matchMedia("(pointer: coarse)").matches) fe.focus(); }
+    $("editf").addEventListener("submit", async e => {
+      e.preventDefault(); err.textContent = "";
+      const changes = {};
+      fs.forEach(f => { const v = $("ef-" + f).value.trim().slice(0, FMAX(f)), old = (inf[f] || {}).v || ""; if (v !== old) changes[f] = v; });
+      const now = new Date().getFullYear(), dy = yrOf(($("ef-deathDate") || {}).value), by = yrOf(($("ef-birthDate") || {}).value) || yrOf(String(p.years || "").split("–")[0]);
+      const priv = Object.values(changes).map(privacyProblem).find(Boolean);
+      const problem = !Object.keys(changes).length ? "לא שונה שום פרט." : priv ? priv : onlyDeath && !dy ? "כתבו שנה בת ארבע ספרות, למשל 2019." :
+        dy && dy > now ? "שנת הפטירה עוד לא הגיעה." : by && by > now ? "שנת הלידה עוד לא הגיעה." : by && dy && dy < by ? "שנת הפטירה לפני שנת הלידה." : "";
+      if (problem) { err.textContent = problem; return; }
+      const save = $("ef-save"); save.disabled = true; save.textContent = "שולח…";
+      const bad = await writeDoc("info", { pid, fields: changes, by: me || null, at: Date.now() });
+      if (bad) { if (err.isConnected) { err.textContent = bad; save.disabled = false; save.textContent = "המשך לשליחה"; } return; }
+      if (panelMode === "edit") showPerson(pid);
+      showToast("נשלח לבדיקה. עד האישור מופיע רק במכשיר הזה", 4000);
+    });
+  }
+  // ---- notes at the bottom of a profile ----
+  panel.addEventListener("submit", async e => {
+    const f = e.target.closest("#notef"); if (!f) return;
+    e.preventDefault();
+    const pid = f.dataset.pid, ta = document.getElementById("note-text"), text = ta.value.trim().slice(0, 2000);
+    const setErr = t => { const el = document.getElementById("note-err"); if (el) el.textContent = t; };
+    setErr("");
+    if (!text) { setErr("כתבו קודם את ההערה."); return; }
+    if (privacyProblem(text)) { setErr(privacyProblem(text)); return; }
+    if (!P[pid] || !db) return;
+    const btn = document.getElementById("note-save"); btn.disabled = true; btn.textContent = "שולח…";
+    ta.value = ""; // cleared first: the profile re-draws as soon as the note lands
+    const bad = await writeDoc("notes", { pid, text, by: me || null, at: Date.now() });
+    const t2 = document.getElementById("note-text"), b2 = document.getElementById("note-save");
+    if (b2) { b2.disabled = false; b2.textContent = "המשך לשליחה"; }
+    if (bad) { if (t2 && !t2.value) t2.value = text; setErr(bad); } else showToast("נשלח לבדיקה. עד האישור מופיע רק במכשיר הזה", 4000);
+  });
+  async function delNote(btn) {
+    if (!btn.dataset.sure) { btn.dataset.sure = "1"; btn.textContent = "למחוק? לחיצה נוספת מוחקת"; return; }
+    btn.disabled = true;
+    try { await db.collection("notes").doc(btn.dataset.delnote).delete(); showToast("ההערה הוסרה במכשיר הזה. בקשת המחיקה נשלחה לבדיקה", 3500); }
+    catch (x) { btn.disabled = false; if (!(x && x.code === "cancelled")) showToast("המחיקה לא הצליחה. נסו שוב.", 3000); }
+  }
+
+  // ---- the add-a-person form ----
+  let addAnchor = null;
+  function openAdd(anchorId) {
+    if (!canAdd || !db) return;
+    addAnchor = P[anchorId] ? anchorId : D.root;
+    openPanel('<button class="x" type="button" aria-label="סגירה" data-close>×</button><h2>הוספת אדם</h2>' +
+      '<p class="note">ההצעה נשלחת לבדיקה ומופיעה באתר רק אחרי אישור. עד אז היא מוצגת רק במכשיר הזה, מסומנת "ממתין לאישור". קרובים בחיים לא יוצגו בדף הפתוח.</p>' +
+      '<form class="form" id="addf" novalidate>' +
+      '<div><label class="flabel" for="af-of">קרוב משפחה של</label><div class="pick"><input id="af-of" type="search" autocomplete="off"><div class="results" id="af-of-r" hidden></div></div></div>' +
+      '<fieldset><legend>מה הקשר?</legend><div class="opts" id="af-rel"></div></fieldset>' +
+      '<div id="af-with-w" hidden><label class="flabel" for="af-with">ההורה השני</label><select id="af-with"></select></div>' +
+      '<div><label class="flabel" for="af-name">שם</label><input id="af-name" maxlength="80" autocomplete="off"></div>' +
+      '<fieldset><legend>מין</legend><div class="opts"><label><input type="radio" name="af-sex" value="M">זכר</label><label><input type="radio" name="af-sex" value="F">נקבה</label></div></fieldset>' +
+      '<div class="two"><div><label class="flabel" for="af-birth">שנת לידה</label><input id="af-birth" inputmode="numeric" maxlength="4" placeholder="למשל 1950" autocomplete="off"></div>' +
+      '<div><label class="flabel" for="af-death">שנת פטירה</label><input id="af-death" inputmode="numeric" maxlength="4" placeholder="רק אם נפטר/ה" autocomplete="off"></div></div>' +
+      '<div id="af-note-w" hidden><label class="flabel" for="af-note">מה ידוע (לא חובה)</label><textarea id="af-note" maxlength="600" rows="3"></textarea></div>' +
+      '<p class="err" id="af-err" role="alert"></p>' +
+      '<div class="row"><button class="btn primary" type="submit" id="af-save">המשך לשליחה</button><button class="btn" type="button" data-close>ביטול</button></div></form>', P[addAnchor].line, "add");
+    const $ = id => document.getElementById(id);
+    const ofIn = $("af-of"), ofR = $("af-of-r"), relBox = $("af-rel"), withW = $("af-with-w"), withS = $("af-with"), err = $("af-err");
+    const showWith = () => { const r = relBox.querySelector("input:checked"); withW.hidden = !(r && r.value === "child"); };
+    function refreshRel() {
+      const a = P[addAnchor], pf = F[a.parentFamily];
+      const hasPar = !!(pf && [pf.husband, pf.wife].some(x => x && P[x])), parFull = !!(pf && pf.husband && pf.wife && P[pf.husband] && P[pf.wife]);
+      const was = (relBox.querySelector("input:checked") || {}).value;
+      relBox.innerHTML = [["child", "ילד/ה", true], ["spouse", "בן/בת זוג", true], ["parent", "הורה", !parFull], ["sibling", "אח/אחות", hasPar]]
+        .map(([v, t, ok]) => '<label><input type="radio" name="af-rel" value="' + v + '"' + (ok ? "" : " disabled") + (ok && v === was ? " checked" : "") + ">" + t + "</label>").join("");
+      const sps = [...new Set((a.families || []).map(fid => F[fid]).filter(Boolean).map(f => f.husband === addAnchor ? f.wife : f.husband).filter(x => x && P[x]))];
+      withS.innerHTML = sps.map(x => '<option value="' + esc(x) + '">' + esc(P[x].name) + "</option>").join("") + '<option value="">לא ידוע / לא ברשימה</option>';
+      showWith();
+    }
+    ofIn.value = P[addAnchor].priv ? "" : P[addAnchor].name; refreshRel();
+    relBox.addEventListener("change", showWith);
+    ofIn.addEventListener("input", () => searchInto(ofIn, ofR));
+    ofIn.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); const b = ofR.querySelector("button[data-id]"); if (b) b.click(); } });
+    ofR.addEventListener("click", e => { const b = e.target.closest("button[data-id]"); if (!b) return; addAnchor = b.dataset.id; ofIn.value = P[addAnchor].name; ofR.hidden = true; refreshRel(); });
+    $("af-death").addEventListener("input", () => { $("af-note-w").hidden = !year4($("af-death").value); });
+    $("addf").addEventListener("submit", async e => {
+      e.preventDefault(); err.textContent = "";
+      const rel = (relBox.querySelector("input:checked") || {}).value, name = $("af-name").value.trim(), sexEl = document.querySelector('input[name="af-sex"]:checked');
+      const b = $("af-birth").value.trim(), d = $("af-death").value.trim(), now = new Date().getFullYear();
+      const problem = !P[addAnchor] || ofIn.value.trim() !== P[addAnchor].name ? "בחרו מהרשימה את קרוב המשפחה." : !rel ? "בחרו מה הקשר." : !name ? "כתבו שם." : !sexEl ? "בחרו זכר או נקבה." :
+        (b && !year4(b)) || (d && !year4(d)) ? "שנה צריכה להיות בת ארבע ספרות, למשל 1950." : (b && +b > now) || (d && +d > now) ? "השנה עוד לא הגיעה." : b && d && +d < +b ? "שנת הפטירה לפני שנת הלידה." :
+        year4(d) && privacyProblem($("af-note").value) ? privacyProblem($("af-note").value) : "";
+      if (problem) { err.textContent = problem; return; }
+      const doc = { name, sex: sexEl.value, rel, of: addAnchor, with: rel === "child" ? withS.value : "", birth: year4(b), death: year4(d),
+        note: year4(d) ? $("af-note").value.trim().slice(0, 600) : "", by: me || null, at: Date.now() };
+      const save = $("af-save"); save.disabled = true; save.textContent = "שולח…";
+      const ref = db.collection("added").doc(); pendingSelect = "A_" + ref.id;
+      const fail = x => {
+        pendingSelect = null; save.disabled = false; save.textContent = "המשך לשליחה";
+        const code = x && x.code;
+        err.textContent = code === "cancelled" ? "" : code === "invalid_argument" ? "אין הרשאה להוסיף אנשים לדף הזה." : code === "quota_exceeded" ? "המקום לשמירה בדף מלא." : "השמירה לא הצליחה. נסו שוב בעוד רגע.";
+        if (code === "invalid_argument" || code === "revoked") { canAdd = false; document.getElementById("btn-add").hidden = true; }
+      };
+      try { await ref.set(doc); }
+      catch (x) {
+        if (x && x.code === "unavailable") { await new Promise(r => setTimeout(r, 500 + Math.random() * 700)); try { await ref.set(doc); } catch (y) { fail(y); } }
+        else fail(x);
+      }
+    });
+  }
+  async function delAdded(btn) {
+    const docId = btn.dataset.del, id = "A_" + docId;
+    const deps = addedDocs.filter(x => x.data.of === id || x.data.with === id);
+    if (deps.length) { showToast("קודם צריך למחוק את מי שנוסף דרכו: " + deps.map(x => String(x.data.name || "")).join(", "), 4500); return; }
+    if (!btn.dataset.sure) { btn.dataset.sure = "1"; btn.textContent = "למחוק? לחיצה נוספת מוחקת"; return; }
+    btn.disabled = true;
+    try { await db.collection("added").doc(docId).delete(); closePanel(); showToast("הוסר מהמפה במכשיר הזה. בקשת המחיקה נשלחה לבדיקה", 3500); }
+    catch (x) { btn.disabled = false; if (!(x && x.code === "cancelled")) showToast("המחיקה לא הצליחה. נסו שוב.", 3000); }
+  }
+
+  // ---- the family assistant: asks Claude (on the viewer's own Claude account) using only this page's data ----
+  let chat = [], askCtl = null, ctxCache = null;
+  const LINE_EN = { berkovitz: "Berkovitz line (the starting person's father's father)", gabay: "Gabay line (the starting person's father's mother)", zafrani: "Zafrani line (the starting person's mother's father)",
+    aharonovitz: "Aharonovitz line (the starting person's mother's mother)", home: "the starting person's close family" };
+  function familyContext() {
+    if (ctxCache) return ctxCache;
+    const people = Object.values(P).map(p => {
+      const pf = F[p.parentFamily] || {}, par = [pf.husband, pf.wife].filter(x => x && P[x]), sp = [], ch = [];
+      (p.families || []).forEach(fid => { const f = F[fid]; if (!f) return; const s = f.husband === p.id ? f.wife : f.husband;
+        if (s && P[s]) sp.push(s + (f.married ? " (married " + f.married + ")" : "") + (f.divorced ? " (divorced" + (f.divorce ? " " + f.divorce : "") + ")" : ""));
+        f.children.forEach(c => { if (P[c]) ch.push(c); }); });
+      const b = [p.id, p.name, p.full || "", p.sex, p.years || "", p.relHe || "", LINE_EN[p.line] || "", "parents: " + par.join(","), "spouses: " + sp.join(","), "children: " + ch.join(",")];
+      if (p.living) b.push("LIVING (the research keeps only name and birth year; anything more was added on the page by relatives)");
+      if (p.memory) b.push("known only from family memory");
+      if (p.addedDoc) b.push("added on the page by a relative, not researched");
+      else if (p.added) b.push(p.added);
+      if (p.place) b.push("origin → where they lived: " + p.place);
+      if (p.shown || p.grade) b.push("grade: " + (p.shown || p.grade) + (p.heldBy && P[p.heldBy] ? " (held down by the unproven link through " + p.heldBy + ")" : ""));
+      if (p.when) b.push("life: " + p.when);
+      if (p.facts && p.facts.length) b.push("tree facts: " + p.facts.map(([k, v]) => k + " " + v).join("; "));
+      if (p.text) b.push("research notes: " + String(p.text).replace(/\n/g, " "));
+      if (p.notes && p.notes.length) b.push("notes in the MyHeritage tree: " + p.notes.join(" / ").replace(/\n/g, " "));
+      const inf = INFO[p.id], ns = NOTES[p.id];
+      if (p.diedOnPage) b.push("death reported on the page by a relative");
+      if (inf) { const s = Object.entries(inf).map(([f, o]) => FIELD_EN[f] + ": " + o.v).join("; "); if (s) b.push("details added on the page by relatives (unverified): " + s.replace(/\n/g, " ")); }
+      if (ns && ns.length) b.push("relatives' notes on the page (unverified): " + ns.map(n => n.text).join(" / ").replace(/\n/g, " "));
+      return b.join(" | ");
+    });
+    ctxCache = [
+      "You answer questions about the family of the starting person (" + D.root + "), using ONLY the family data below: a family tree researched from records (IGRA indexes, censuses, headstones, the family's MyHeritage tree) and family testimony.",
+      "",
+      "How to answer:",
+      "- Answer in the language of the question (usually Hebrew). Be brief: a few sentences, or a short list with '• ' at the start of each item. Plain text only: no Markdown, no headings, no tables.",
+      "- Whenever you mention a person who is in the data, write their id in double square brackets instead of their name, e.g. [[I500007]]. The page shows it as the person's name, as a link.",
+      "- After a fact that comes from a source, add that source's key in double braces, e.g. {{IGRA_MAR_ZEHAVA_1948}}. Use only keys from the source list. Research notes cite sources as [text](KEY); reuse those keys.",
+      "- Say how certain a fact is when it matters. Grades: ok = confirmed by records; strong = strongly supported; lead = only a lead (e.g. from the MyHeritage tree), not proven. {family} marks family memory or testimony. Never present a lead or a family memory as proven.",
+      "- If the data does not answer the question, say so plainly; if one of the open questions below covers it, say what record could settle it. Do not guess and do not use outside knowledge about these particular people. Brief general background (for example what the 1946/47 Jerusalem census was) is fine if you mark it as background.",
+      "- Living people: the research keeps only their names and birth years; anything more about them comes from relatives on the page. Do not speculate about them beyond the data.",
+      "- Details and notes 'added on the page by relatives' are family input nobody has checked against records yet: use them, but say that they come from relatives on the page.",
+      "- 'I', 'me' and 'my' in a question mean the starting person (" + D.root + ") unless the asker says who they are. Relations in the data (the 6th field) are relative to the starting person.",
+      "- For 'which generation in the Land of Israel (בארץ)': for each of the starting person's ancestral lines, find the earliest ancestor known to have lived in the Land of Israel (Ottoman Palestine, Mandate Palestine or Israel), and count generations from that ancestor (generation 1) down to the starting person. The lines can differ; give each one, with the arrival year or the earliest year they are known there, and say which is the longest-rooted.",
+      "- Family lines: " + Object.entries(LINE_EN).map(([k, v]) => k + " = " + v).join("; ") + ".",
+      "",
+      "Data: one person per line, fields separated by ' | ': id | name | full name | sex | years | relation to the starting person | family line | parents | spouses | children | then optional fields.",
+      "",
+      "PEOPLE",
+      ...people,
+      "",
+      "SOURCES (key: description)",
+      ...Object.entries(SRC).map(([k, s]) => k + ": " + s.title),
+      "",
+      "OPEN QUESTIONS IN THE RESEARCH",
+      ...(D.questions || []).map(x => "- " + x.q + " " + (x.detail || "")),
+      "",
+      "SEARCHED, NOT FOUND",
+      ...(D.searched || []).map(x => "- " + x.what + ": " + (x.result || "")),
+      "",
+      "SEARCH LOG (Hebrew; month, site, what was searched, result)",
+      ...((D.catalog || {}).groups || []).flatMap(g => g.items.flatMap(x => x.log.map(e => "- " + e.mHe + " | " + x.n + " | " + e.q + " | " + e.r))),
+      "",
+      "SOURCES NOT SEARCHED YET (site: what it holds; next step)",
+      ...((D.catalog || {}).groups || []).flatMap(g => g.items.filter(x => !x.log.length).map(x => "- " + x.n + ": " + (x.w || "") + (x.next ? " Next: " + x.next : ""))),
+    ].join("\n");
+    return ctxCache;
+  }
+  const ASK_ERR = { cancelled: "נעצר.", rate_limited: "יותר מדי שאלות כרגע, או שמכסת השימוש ב-Claude הסתיימה. נסו שוב מאוחר יותר.", session_expired: "צריך להתחבר שוב ל-Claude.",
+    refused: "Claude לא ענה על השאלה הזו. נסו לנסח אותה אחרת.", prompt_too_large: "השיחה ארוכה מדי. התחילו שיחה חדשה.", empty_completion: "לא התקבלה תשובה. נסו לנסח אחרת.",
+    not_granted: "הדף לא קיבל אישור לשאול את Claude.", sampling_disabled: "Claude לא זמין בחשבון הזה.", upstream_error: "החיבור נקטע. אפשר לנסות שוב." };
+  const ASK_OFF = new Set(["not_granted", "sampling_disabled", "not_declared", "capability_disabled", "capability_removed"]);
+  const SUGG = ["מאיפה הגיעו המשפחות לפני שהגיעו לארץ?", "איזה דור בארץ אני, בכל אחד מהענפים?", "איפה נולד כתריאל ברקוביץ?", "מה ידוע על שמואל זעפרני?", "מה עוד לא ידוע על הסבים והסבתות שלי?"];
+  function renderAnswer(el, text) {
+    el.textContent = "";
+    const s = String(text || "").replace(/\*\*/g, ""), re = /\[\[([A-Za-z0-9_\-]+)\]\]|\{\{([A-Za-z0-9_]+)\}\}/g;
+    let i = 0, m;
+    while ((m = re.exec(s))) {
+      if (m.index > i) el.append(s.slice(i, m.index));
+      if (m[1] && P[m[1]]) { const b = document.createElement("button"); b.type = "button"; b.className = "pchip"; b.dataset.go = m[1]; b.textContent = P[m[1]].name; el.append(b); }
+      else if (m[2] && SRC[m[2]] && /^https:\/\//.test(SRC[m[2]].url || "")) {
+        const a = document.createElement("a"); a.className = "srcl"; a.href = SRC[m[2]].url; a.target = "_blank"; a.rel = "noopener"; a.textContent = "[מקור]"; a.title = SRC[m[2]].title; el.append(a);
+      }
+      i = re.lastIndex;
+    }
+    if (i < s.length) el.append(s.slice(i));
+  }
+  function bubble(t) {
+    const el = document.createElement("div"); el.className = "msg " + (t.role === "user" ? "user" : "bot") + (t.pending ? " wait" : "");
+    const body = document.createElement("span"); body.className = "body"; el.append(body);
+    if (t.role === "user") body.textContent = t.content; else if (t.pending) body.textContent = "חושב…"; else renderAnswer(body, t.content);
+    if (t.note) { const m = document.createElement("span"); m.className = "meta"; m.textContent = t.note; el.append(m); }
+    t._el = el; return el;
+  }
+  function renderChat() {
+    const box = document.getElementById("chat"), sg = document.getElementById("sugg");
+    if (!box) return;
+    box.textContent = ""; chat.forEach(t => box.append(bubble(t)));
+    sg.hidden = chat.length > 0;
+    const busy = !!askCtl;
+    document.getElementById("ask-send").disabled = busy; document.getElementById("ask-stop").hidden = !busy; document.getElementById("ask-new").hidden = busy || !chat.length;
+    panel.scrollTop = panel.scrollHeight;
+  }
+  function openAsk(prefill) {
+    if (!sample) return;
+    openPanel('<button class="x" type="button" aria-label="סגירה" data-close>×</button><h2>שאלו על המשפחה</h2>' +
+      '<p class="note">Claude עונה רק מתוך המידע שבדף, על חשבון השימוש שלכם ב-Claude. כדאי לבדוק את התשובות מול המקורות שהוא מציין.</p>' +
+      '<div class="chat" id="chat" aria-live="polite"></div><div class="sugg" id="sugg">' + SUGG.map(s => '<button type="button" data-sugg>' + esc(s) + "</button>").join("") + "</div>" +
+      '<form class="ask-form" id="askf"><textarea id="ask-q" rows="2" placeholder="למשל: מאיפה הגיעה משפחת זעפרני?" aria-label="שאלה על המשפחה"></textarea>' +
+      '<div class="row"><button class="btn primary" type="submit" id="ask-send">שליחה</button><button class="btn" type="button" id="ask-stop" hidden>עצירה</button>' +
+      '<button class="btn" type="button" id="ask-new" hidden>שיחה חדשה</button></div></form>', "home", "ask");
+    const qEl = document.getElementById("ask-q");
+    if (prefill) qEl.value = prefill;
+    renderChat();
+    const send = () => { const v = qEl.value.trim(); if (!v || askCtl) return; qEl.value = ""; ask(v); };
+    document.getElementById("askf").addEventListener("submit", e => { e.preventDefault(); send(); });
+    qEl.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } });
+    document.getElementById("ask-stop").onclick = () => { if (askCtl) askCtl.abort(); };
+    document.getElementById("ask-new").onclick = () => { chat = []; renderChat(); qEl.focus(); };
+    document.getElementById("sugg").addEventListener("click", e => { const b = e.target.closest("[data-sugg]"); if (b && !askCtl) ask(b.textContent); });
+    if (!matchMedia("(pointer: coarse)").matches) qEl.focus();
+  }
+  async function ask(question) {
+    if (!sample || askCtl) return;
+    const hist = chat.filter(t => !t.failed && !t.pending).slice(-10);
+    const turn = { role: "user", content: question }, bot = { role: "assistant", content: "", pending: true };
+    chat.push(turn, bot);
+    const ctl = askCtl = new AbortController();
+    renderChat();
+    const upd = () => { if (bot._el && bot._el.isConnected) { bot._el.classList.remove("wait"); renderAnswer(bot._el.querySelector(".body"), bot.content); if (panel.scrollHeight - panel.scrollTop - panel.clientHeight < 160) panel.scrollTop = panel.scrollHeight; } };
+    try {
+      const r = await sample([{ role: "user", content: familyContext() }, ...hist.map(t => ({ role: t.role, content: t.content })), { role: "user", content: question }],
+        { signal: ctl.signal, cache: false, onText: ({ text }) => { bot.content = text; bot.pending = false; upd(); } });
+      bot.content = r.text; bot.pending = false; if (r.truncated) bot.note = "התשובה נקטעה באמצע.";
+    } catch (e) {
+      const code = e && e.code;
+      bot.pending = false; bot.failed = true;
+      bot.content = code === "refused" ? "" : (e && typeof e.text === "string" ? e.text : "");
+      bot.note = ASK_ERR[code] || "משהו השתבש. אפשר לנסות שוב.";
+      if (ASK_OFF.has(code)) { sample = null; document.getElementById("btn-ask").hidden = true; }
+    } finally {
+      askCtl = null;
+      if (!bot.content && bot.failed) { bot.content = ""; }
+      renderChat();
+    }
+  }
+  useCap("sample").then(s => { sample = s; document.getElementById("btn-ask").hidden = !s; refreshPerson(); });
+
+  // ---- start: wait briefly for people added from the page, then draw; in front of the starting person, the generations above in view ----
+  await Promise.race([dbFirst, new Promise(r => setTimeout(r, 2500))]);
+  rebuildData(); INFOKEY = structKey();
+  setSub(); buildWorld(); built = true; loading.remove();
+  const [c0, t0] = personView(D.root, 1050);
+  camera.position.copy(c0).add(new THREE.Vector3(0, GH * YS * 0.12, 0)); controls.target.copy(t0).add(new THREE.Vector3(0, GH * YS * 0.18, 0)); controls.update();
+  requestAnimationFrame(frame);
+  const h0 = window.__site.hashId();
+  if (h0 && P[h0]) select(h0);
+})().catch(err => { const l = document.getElementById("loading"); if (l) l.textContent = "לא ניתן היה לצייר את העץ: " + err.message; });
+</script>
