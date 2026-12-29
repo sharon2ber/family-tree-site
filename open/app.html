@@ -1065,11 +1065,15 @@ document.documentElement.setAttribute("lang", "he");
     const research = {};
     facts.forEach(([k, v]) => { const t = FACT_TOPIC[k]; if (t) (research[t] = research[t] || []).push([k, v]); });
     if (p.place) research.origin = [["", p.place]];
+    if (p.job && !research.occupation) research.occupation = [["", p.job]];
     // the family tree often has no date where the research has a year: show the year rather than "unknown"
     const yr = String(p.years || "").split("–");
     [["birth", yr[0]], ["death", yr[1]]].forEach(([t, y]) => { if (/\d{4}/.test(y || "") && !(research[t] || []).some(x => /\d{4}/.test(x[1]))) research[t] = [["", y.trim()], ...(research[t] || []).filter(x => x[1] !== "ללא תאריך")]; });
     const grave = (p.when || "").match(/נקברה? ב(.+?)(?= ב-\d| בידי|[;(]|$)/);
     if (grave && !research.burial) research.burial = [["", grave[1].trim()]];
+    // arrival in the country, from the same summary: "עלה ב-1900", "נחת בלוד ב-…", "בארץ מ-1924 בערך"
+    const came = (p.when || "").match(/(?:^|; )(?:עלה |עלתה |נחתה? |בארץ )([במ].+?)(?=;|$)/);
+    if (came) research.aliyah = [["", came[1].trim()]];
     const bornHere = /ישראל|ירושלים|פלשתינה|א"י|ארץ ישראל|תל אביב|חיפה|צפת|טבריה|יפו/.test(((research.birth || [])[0] || [])[1] || "") || /ישראל|ירושלים|בארץ/.test((inf.birthPlace || {}).v || "");
     TOPICS.forEach(([t, label, fs]) => {
       if (p.living && (t === "death" || t === "burial")) return;
@@ -1122,7 +1126,7 @@ document.documentElement.setAttribute("lang", "he");
     if (p.married) h += '<p class="full">שם לאחר נישואין: <bdi>' + esc(p.married) + "</bdi></p>";
     h += '<p class="relrow">' + esc(p.relHe) + (p.years ? ' · <span style="color:var(--muted)" dir="ltr">' + esc(p.years) + "</span>" : "") + "</p>";
     const chips = ['<span class="chip ln">' + esc(LINE[p.line]) + "</span>"];
-    if (p.shown) chips.push('<span class="chip ' + p.shown + '">' + GRADE[p.shown] + "</span>");
+    const gr = p.shown || (p.grade === "lead" ? "lead" : ""); if (gr) chips.push('<span class="chip ' + gr + '">' + GRADE[gr] + "</span>");
     if (p.direct && p.id !== D.root) chips.push('<span class="chip plain">קו ישיר</span>');
     if (p.living) chips.push('<span class="chip plain">בחיים</span>');
     if (p.memory) chips.push('<span class="chip mem">זיכרון משפחתי</span>');
