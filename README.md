@@ -10,7 +10,7 @@
 
 ---
 
-# The Berkovitz family tree
+# The Berkovich family tree
 
 **[Open the tree](https://sharon2ber.github.io/family-tree-site/)**: anyone can browse it, on a phone or a computer. The site is in Hebrew.
 
