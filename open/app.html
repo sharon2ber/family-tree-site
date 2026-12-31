@@ -144,6 +144,14 @@ details.notes summary { cursor: pointer; color: var(--l-home); font-weight: 700;
 ul.slog { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: 14px; }
 ul.slog li { display: grid; gap: 3px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
 ul.slog li:last-child { border-bottom: 0; padding-bottom: 0; }
+details.ctry { border: 1px solid var(--line); border-radius: 12px; margin-top: 10px; background: var(--surface); }
+details.ctry > summary { cursor: pointer; padding: 11px 14px; font: 700 16px var(--f-body); color: var(--ink); }
+details.ctry > summary small { font: 600 12.5px var(--f-body); color: var(--muted); margin-inline-start: 6px; }
+details.ctry > div { padding: 0 14px 14px; }
+details.ctry h4 { margin: 18px 0 8px; font: 700 13.5px var(--f-body); color: var(--l-home); }
+details.ctry > div > h4:first-child { margin-top: 4px; }
+.src-find { display: grid; gap: 4px; margin-top: 14px; }
+.src-find input { width: 100%; box-sizing: border-box; font: 15px var(--f-body); padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--ground); color: var(--ink); }
 .sl-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-weight: 700; }
 .sl-head a { color: var(--ink); }
 .sl-q { color: var(--ink); } .sl-r, .sl-f { color: var(--muted); } .sl-q i, .sl-r i, .sl-next i { font-style: normal; font-weight: 700; }
@@ -1182,37 +1190,45 @@ document.documentElement.setAttribute("lang", "he");
   const SHUT = { blocked: 1, ask: 1 };
   const srcName = x => /^https:\/\//.test(x.u || "") ? '<a href="' + esc(x.u) + '" target="_blank" rel="noopener" dir="auto">' + esc(x.n) + "</a>" : '<span dir="auto">' + esc(x.n) + "</span>";
   function whereHTML(view) {
-    const C = D.catalog || { groups: [], access: {} };
+    const C = D.catalog || { groups: [], access: {}, countries: {}, categories: {} };
+    const byCountry = (list, key) => { const m = new Map(Object.keys(C.countries).map(c => [c, []])); list.forEach(x => { if (!m.has(key(x))) m.set(key(x), []); m.get(key(x)).push(x); }); return [...m].filter(e => e[1].length); };
     const all = []; C.groups.forEach(g => g.items.forEach(x => all.push(x)));
     const read = x => x.log.some(e => !SHUT[e.s]), toAsk = x => x.log.some(e => e.s === "ask");
-    const done = all.filter(read), shut = all.filter(x => x.log.length && !read(x)), ask = shut.filter(toAsk);
+    const done = all.filter(read), shut = all.filter(x => x.log.length && !read(x)), ask = shut.filter(toAsk), looked = all.filter(x => x.look && !x.log.length);
     let h = '<button class="x" type="button" aria-label="סגירה" data-close>×</button><h2>איפה חיפשנו</h2>' +
-      '<p class="note">כל אתר וארכיון שבו חיפשנו, לפי חודש, ומה יצא. ב״כל המקורות״ יש גם מקורות שעוד לא נבדקו ומה צריך כדי לבדוק אותם. ' +
-      esc("נבדקו " + done.length + " מתוך " + all.length + " מקורות. ב-" + (shut.length - ask.length) + " נוספים ניסינו ולא הצלחנו (כניסה, בדיקת אבטחה, תשלום או אתר שלא עונה), ול-" + ask.length + " אין חיפוש באינטרנט וצריך לפנות אליהם.") + "</p>" +
+      '<p class="note">כל אתר וארכיון שבו חיפשנו, לפי חודש, ומה יצא. ב״כל המקורות״ הרשימה המלאה, לפי מדינה ולפי סוג, גם עם מקורות שעוד לא נבדקו ומה צריך כדי לבדוק אותם. ' +
+      esc("נבדקו " + done.length + " מתוך " + all.length + " מקורות. ב-" + (shut.length - ask.length) + " נוספים ניסינו ולא הצלחנו (כניסה, בדיקת אבטחה, תשלום או אתר שלא עונה), ול-" + ask.length + " אין חיפוש באינטרנט וצריך לפנות אליהם." + (looked.length ? " עוד " + looked.length + " פתחנו, ואין בהם מה לחפש לפי שם (מדריך, מפה או דף כללי)." : "")) + "</p>" +
       '<div class="seg" role="tablist" aria-label="תצוגה"><button type="button" role="tab" data-where="months" aria-selected="' + (view !== "all") + '">לפי חודש</button>' +
       '<button type="button" role="tab" data-where="all" aria-selected="' + (view === "all") + '">כל המקורות</button></div>';
     if (view !== "all") {
       const byM = {};
-      C.groups.forEach(g => g.items.forEach(x => x.log.forEach(e => (byM[e.m] = byM[e.m] || { he: e.mHe, rows: [] }).rows.push([x, e]))));
+      C.groups.forEach(g => g.items.forEach(x => x.log.forEach(e => (byM[e.m] = byM[e.m] || { he: e.mHe, rows: [] }).rows.push([x, e, g]))));
       const months = Object.keys(byM).sort().reverse();
       if (!months.length) h += '<p class="note">עוד אין חיפושים ביומן.</p>';
+      const one = n => n === 1 ? "חיפוש אחד" : esc(n) + " חיפושים";
       months.forEach(m => {
         const rows = byM[m].rows;
-        h += "<h3>" + esc(byM[m].he) + " · " + esc(rows.length) + " חיפושים</h3><ul class=\"slog\">" + rows.map(([x, e]) =>
+        h += "<h3>" + esc(byM[m].he) + " · " + one(rows.length) + "</h3>" + byCountry(rows, r => r[2].country).map(([c, rs]) =>
+          '<details class="ctry"><summary>' + esc(C.countries[c] || c) + " <small>" + one(rs.length) + '</small></summary><div><ul class="slog">' + rs.map(([x, e]) =>
           '<li><div class="sl-head">' + srcName(x) + ' <span class="chip st-' + esc(e.s) + '">' + esc(ST_HE[e.s] || "") + "</span></div>" +
-          '<span class="sl-q"><i>חיפשנו:</i> <bdi>' + esc(e.q) + "</bdi></span>" + '<span class="sl-r"><i>מה יצא:</i> ' + esc(e.r) + "</span></li>").join("") + "</ul>";
+          '<span class="sl-q"><i>חיפשנו:</i> <bdi>' + esc(e.q) + "</bdi></span>" + '<span class="sl-r"><i>מה יצא:</i> ' + esc(e.r) + "</span></li>").join("") + "</ul></div></details>").join("");
       });
     } else {
-      C.groups.forEach(g => {
-        h += "<h3>" + esc(g.name) + "</h3><ul class=\"slog\">" + g.items.map(x => {
-          const ok = read(x), ms = [...new Set(x.log.filter(e => !ok || !SHUT[e.s]).map(e => e.mHe))];
-          return '<li><div class="sl-head">' + srcName(x) + ' <span class="chip plain">' + esc(C.access[x.a] || "") + "</span></div>" +
-            (x.w ? '<span class="sl-r">' + esc(x.w) + "</span>" : "") +
-            (x.f ? '<span class="sl-f">ענפים: ' + esc(x.f) + "</span>" : "") +
-            '<span class="sl-when' + (ok ? " done" : "") + '">' + (ok ? "נבדק: " + esc(ms.join(", ")) : toAsk(x) ? "עוד לא נבדק: אין חיפוש באינטרנט, צריך לפנות" : ms.length ? "עוד לא נבדק: ניסינו ב" + esc(ms.join(", ")) + " והיה חסום" : "עוד לא נבדק") + "</span>" +
-            (x.next ? '<span class="sl-next"><i>הצעד הבא:</i> ' + esc(x.next) + "</span>" : "") + "</li>";
-        }).join("") + "</ul>";
-      });
+      h += '<div class="src-find"><label class="flabel" for="src-q">חיפוש ברשימת המקורות</label><input id="src-q" type="search" autocomplete="off" placeholder="שם של אתר, עיר, משפחה או סוג רשומה"><p class="note" id="src-n" role="status"></p></div>';
+      const item = x => {
+        const ok = read(x), ms = [...new Set(x.log.filter(e => !ok || !SHUT[e.s]).map(e => e.mHe))];
+        return '<li><div class="sl-head">' + srcName(x) + ' <span class="chip plain">' + esc(C.access[x.a] || "") + "</span></div>" +
+          (x.w ? '<span class="sl-r">' + esc(x.w) + "</span>" : "") +
+          (x.f ? '<span class="sl-f">ענפים: ' + esc(x.f) + "</span>" : "") +
+          '<span class="sl-when' + (ok ? " done" : "") + '">' + (ok ? "נבדק: " + esc(ms.join(", ")) : toAsk(x) ? "עוד לא נבדק: אין חיפוש באינטרנט, צריך לפנות" : ms.length ? "עוד לא נבדק: ניסינו ב" + esc(ms.join(", ")) + " והיה חסום" : x.look ? "פתחנו; אין כאן מה לחפש לפי שם" : "עוד לא נבדק") + "</span>" +
+          (x.look ? '<span class="sl-r">' + esc(x.look) + "</span>" : "") +
+          (x.next ? '<span class="sl-next"><i>הצעד הבא:</i> ' + esc(x.next) + "</span>" : "") + "</li>";
+      };
+      h += byCountry(C.groups, g => g.country).map(([c, gs]) => {
+        const xs = gs.flatMap(g => g.items), n = xs.filter(read).length;
+        return '<details class="ctry"><summary>' + esc(C.countries[c] || c) + " <small>" + (xs.length === 1 ? "מקור אחד" : esc(xs.length) + " מקורות") + (n === 1 ? ", נבדק " : ", נבדקו ") + esc(n) + "</small></summary><div>" +
+          gs.map(g => "<h4>" + esc(C.categories[g.cat] || g.name) + '</h4><ul class="slog">' + g.items.map(item).join("") + "</ul>").join("") + "</div></details>";
+      }).join("");
     }
     return h;
   }
@@ -1242,6 +1258,22 @@ document.documentElement.setAttribute("lang", "he");
     const bk = e.target.closest("[data-back]"); if (bk && P[bk.dataset.back]) { showPerson(bk.dataset.back); return; }
     const ak = e.target.closest("[data-askabout]"); if (ak && P[ak.dataset.askabout]) { openAsk("מה ידוע על " + P[ak.dataset.askabout].name + "?"); return; }
     const ph = e.target.closest("[data-ph]"); if (ph && current && panelMode === "person") openLightbox(P[current].photos[+ph.dataset.ph]);
+  });
+  // the filter over the list of sources: every word must appear; countries with a hit open by themselves
+  panel.addEventListener("input", e => {
+    if (e.target.id !== "src-q") return;
+    const flat = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f\u0591-\u05c7"'״׳“”’‘]/g, ""), ws = flat(e.target.value).split(/\s+/).filter(Boolean);
+    let n = 0;
+    panel.querySelectorAll("details.ctry").forEach(d => {
+      let k = 0; const ctry = d.querySelector("summary").firstChild.textContent;
+      d.querySelectorAll("ul.slog").forEach(ul => {
+        let g = 0; const head = ctry + " " + ul.previousElementSibling.textContent + " ";
+        [...ul.children].forEach(li => { const t = flat(head + li.textContent), ok = ws.every(w => t.includes(w)); li.hidden = !ok; if (ok) g++; });
+        ul.hidden = ul.previousElementSibling.hidden = !g; k += g;
+      });
+      d.hidden = !k; d.open = !!ws.length && k > 0; n += k;
+    });
+    document.getElementById("src-n").textContent = !ws.length ? "" : n === 0 ? "אין מקור כזה ברשימה." : n === 1 ? "נמצא מקור אחד" : "נמצאו " + n + " מקורות";
   });
   document.getElementById("btn-notes").onclick = () => openPanel(notesHTML(), "home", "notes");
   document.getElementById("btn-where").onclick = () => openPanel(whereHTML("months"), "home", "where");
@@ -1612,8 +1644,8 @@ document.documentElement.setAttribute("lang", "he");
       "SEARCH LOG (Hebrew; month, site, what was searched, result)",
       ...((D.catalog || {}).groups || []).flatMap(g => g.items.flatMap(x => x.log.map(e => "- " + e.mHe + " | " + x.n + " | " + e.q + " | " + e.r))),
       "",
-      "SOURCES NOT SEARCHED YET (site: what it holds; next step)",
-      ...((D.catalog || {}).groups || []).flatMap(g => g.items.filter(x => !x.log.length).map(x => "- " + x.n + ": " + (x.w || "") + (x.next ? " Next: " + x.next : ""))),
+      "SOURCES NOT SEARCHED YET (country: kind | site)",
+      ...((D.catalog || {}).groups || []).flatMap(g => g.items.filter(x => !x.log.length).map(x => "- " + g.name + " | " + x.n)),
     ].join("\n");
     return ctxCache;
   }
